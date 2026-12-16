@@ -1,0 +1,148 @@
+{
+  "updatedAt": "2026-12-16T10:54:23.518Z",
+  "activeTab": "B",
+  "bodyweight": "69.55",
+  "note": "",
+  "recoveryMode": false,
+  "workoutStartTime": null,
+  "weights": {
+    "b3": "9 кг",
+    "b4": "2 × 9 кг",
+    "b5": "9 кг",
+    "b6": "2 × 9 кг"
+  },
+  "completed": {
+    "A_a1": false
+  },
+  "setsProgress": {
+    "A_a1": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "history": [
+    {
+      "id": 1797418055639,
+      "workoutType": "B",
+      "isRecovery": true,
+      "modeLabel": "Восстановительная",
+      "date": "16.12.2026",
+      "time": "18:47",
+      "durationSec": 5603,
+      "duration": "1 ч 33 мин 23 сек",
+      "bodyweight": "69.55",
+      "note": "",
+      "doneCount": 15,
+      "totalCount": 15,
+      "exercises": [
+        {
+          "name": "Разминка (суставная / лёгкая активность)",
+          "weight": "—",
+          "done": true,
+          "setCount": 0,
+          "doneSets": 0
+        },
+        {
+          "name": "Приседания с гантелями",
+          "weight": "3 кг (кажд.)",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Стульчик у стены",
+          "weight": "—",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Отжимания классические (рюкзак)",
+          "weight": "9 кг",
+          "done": true,
+          "setCount": 4,
+          "doneSets": 4
+        },
+        {
+          "name": "Жим гантелей сидя",
+          "weight": "2 × 9 кг",
+          "done": true,
+          "setCount": 4,
+          "doneSets": 4
+        },
+        {
+          "name": "Отжимания узким хватом (рюкзак)",
+          "weight": "9 кг",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Подъём на носки стоя",
+          "weight": "2 × 9 кг",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Обратные скручивания",
+          "weight": "—",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Русские скручивания",
+          "weight": "—",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Велосипед",
+          "weight": "—",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Кошка-корова",
+          "weight": "—",
+          "done": true,
+          "setCount": 0,
+          "doneSets": 0
+        },
+        {
+          "name": "Вакуум живота",
+          "weight": "—",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Планка на прямых ногах",
+          "weight": "—",
+          "done": true,
+          "setCount": 3,
+          "doneSets": 3
+        },
+        {
+          "name": "Растяжка паха стоя",
+          "weight": "—",
+          "done": true,
+          "setCount": 2,
+          "doneSets": 2
+        },
+        {
+          "name": "Заминка: дорожка 10 мин",
+          "weight": "10 мин",
+          "done": true,
+          "setCount": 0,
+          "doneSets": 0
+        }
+      ]
+    }
+  ]
+}
