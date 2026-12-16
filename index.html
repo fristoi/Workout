@@ -549,6 +549,85 @@
             opacity: 0.92;
         }
 
+        /* Manual Weight Log Card in History */
+        .manual-weight-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .manual-weight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .manual-weight-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .manual-weight-sub {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        .manual-weight-grid {
+            display: grid;
+            grid-template-columns: 1fr 110px auto;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .manual-input {
+            background: #141414;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            width: 100%;
+            color-scheme: dark;
+        }
+
+        .manual-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .manual-note-row {
+            margin-top: 8px;
+        }
+
+        .btn-add-weight {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-add-weight:hover {
+            opacity: 0.92;
+        }
+
+        @media (max-width: 420px) {
+            .manual-weight-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .btn-add-weight {
+                grid-column: 1 / -1;
+            }
+        }
+
         /* History & Chart */
         .chart-card {
             background: var(--card-bg);
@@ -584,7 +663,7 @@
         .history-empty {
             text-align: center;
             color: var(--text-muted);
-            padding: 40px 16px;
+            padding: 32px 16px;
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 12px;
@@ -604,12 +683,20 @@
             padding: 14px;
         }
 
+        .history-card.weight-only-card {
+            padding: 11px 14px;
+        }
+
         .history-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             gap: 8px;
             margin-bottom: 8px;
+        }
+
+        .history-card.weight-only-card .history-top {
+            margin-bottom: 0;
         }
 
         .history-title-row {
@@ -642,6 +729,12 @@
             background: rgba(156, 163, 175, 0.12);
             border: 1px solid rgba(156, 163, 175, 0.25);
             color: #d1d5db;
+        }
+
+        .mode-badge.weight-log {
+            background: rgba(59, 130, 246, 0.14);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #93c5fd;
         }
 
         .history-datetime {
@@ -698,6 +791,7 @@
             border-radius: 6px;
             font-size: 0.84rem;
             color: #e5e7eb;
+            margin-top: 8px;
             margin-bottom: 8px;
             line-height: 1.35;
             white-space: pre-wrap;
@@ -724,7 +818,7 @@
         }
 
         .btn-del-history {
-            margin-top: 10px;
+            margin-top: 8px;
             background: transparent;
             border: none;
             color: #6b7280;
@@ -1096,7 +1190,8 @@
 
         const WORKOUT_LABELS = {
             A: 'Тренировка А',
-            B: 'Тренировка Б'
+            B: 'Тренировка Б',
+            weight: 'Замер веса'
         };
 
         let currentTab = localStorage.getItem('workout_active_tab') || 'A';
@@ -1179,6 +1274,43 @@
                 return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
             }
             return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+        }
+
+        function getTodayIsoDate() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function isoToRuDate(isoStr) {
+            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return '';
+            const [y, m, d] = isoStr.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        function getEntryTimestamp(entry) {
+            if (entry.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(entry.isoDate)) {
+                const timePart = entry.time && /^\d{2}:\d{2}/.test(entry.time) ? entry.time : '00:00';
+                const ts = Date.parse(`${entry.isoDate}T${timePart}:00`);
+                if (!Number.isNaN(ts)) return ts;
+            }
+            if (entry.date && /^\d{2}\.\d{2}\.\d{4}$/.test(entry.date)) {
+                const [d, m, y] = entry.date.split('.');
+                const timePart = entry.time && /^\d{2}:\d{2}/.test(entry.time) ? entry.time : '00:00';
+                const ts = Date.parse(`${y}-${m}-${d}T${timePart}:00`);
+                if (!Number.isNaN(ts)) return ts;
+            }
+            return Number(entry.id) || 0;
+        }
+
+        function sortHistoryChronologicallyDesc() {
+            workoutHistory.sort((a, b) => {
+                const diff = getEntryTimestamp(b) - getEntryTimestamp(a);
+                if (diff !== 0) return diff;
+                return (Number(b.id) || 0) - (Number(a.id) || 0);
+            });
         }
 
         function updateSessionTimerUI() {
@@ -1313,6 +1445,7 @@
                 }
                 if (Array.isArray(parsed.history)) {
                     workoutHistory = parsed.history;
+                    sortHistoryChronologicallyDesc();
                     localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
                 }
                 if (typeof parsed.bodyweight === 'string') {
@@ -1586,6 +1719,7 @@
 
             const doneCount = exerciseSnapshot.filter(x => x.done).length;
             const now = new Date();
+            const isoDate = getTodayIsoDate();
             const dateStr = now.toLocaleDateString('ru-RU', {
                 day: '2-digit',
                 month: '2-digit',
@@ -1601,6 +1735,7 @@
                 workoutType: currentTab,
                 isRecovery: wasRecovery,
                 modeLabel: wasRecovery ? 'Восстановительная' : 'Обычная',
+                isoDate: isoDate,
                 date: dateStr,
                 time: timeStr,
                 durationSec: elapsedSec,
@@ -1613,6 +1748,7 @@
             };
 
             workoutHistory.unshift(entry);
+            sortHistoryChronologicallyDesc();
             localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
 
             currentNote = '';
@@ -1644,6 +1780,46 @@
             renderWorkout();
             const modeText = wasRecovery ? ' (восстановительная)' : '';
             alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}).\nВремя тренировки: ${durationText}.\nНе забудь нажать «Сохранить на GitHub», чтобы обновить JSON.`);
+        }
+
+        function addPastWeightEntry() {
+            const dateInput = document.getElementById('manual-weight-date');
+            const valInput = document.getElementById('manual-weight-value');
+            const noteInput = document.getElementById('manual-weight-note');
+
+            const isoDate = dateInput ? dateInput.value.trim() : '';
+            const cleanedWeight = valInput ? cleanLiveNumericField(valInput.value).replace(/\.$/, '') : '';
+            const numWeight = parseNumericWeight(cleanedWeight);
+
+            if (!isoDate) {
+                alert('Выбери дату в календаре.');
+                return;
+            }
+            if (numWeight === null || numWeight <= 0) {
+                alert('Укажи корректный вес в килограммах (например: 64.2).');
+                return;
+            }
+
+            const dateStr = isoToRuDate(isoDate);
+            const noteText = noteInput ? noteInput.value.trim() : '';
+
+            const entry = {
+                id: Date.now(),
+                entryKind: 'weight_only',
+                workoutType: 'weight',
+                isoDate: isoDate,
+                date: dateStr,
+                time: null,
+                bodyweight: cleanedWeight,
+                note: noteText,
+                exercises: []
+            };
+
+            workoutHistory.push(entry);
+            sortHistoryChronologicallyDesc();
+            localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
+
+            renderHistory();
         }
 
         function deleteHistoryEntry(id) {
@@ -1740,10 +1916,35 @@
             `;
         }
 
+        function renderManualWeightFormHtml() {
+            return `
+                <div class="manual-weight-card">
+                    <div class="manual-weight-header">
+                        <span class="manual-weight-title">⚖️ Добавить замер веса по календарю</span>
+                        <span class="manual-weight-sub">Для переноса прошлых записей</span>
+                    </div>
+                    <div class="manual-weight-grid">
+                        <input type="date" id="manual-weight-date" class="manual-input" value="${getTodayIsoDate()}">
+                        <input type="text" inputmode="decimal" id="manual-weight-value" class="manual-input"
+                               placeholder="Вес, кг" oninput="this.value = cleanLiveNumericField(this.value)">
+                        <button type="button" class="btn-add-weight" onclick="addPastWeightEntry()">+ Внести</button>
+                    </div>
+                    <div class="manual-note-row">
+                        <input type="text" id="manual-weight-note" class="manual-input"
+                               placeholder="Заметка (необязательно): например, утром натощак">
+                    </div>
+                </div>
+            `;
+        }
+
         function renderHistory() {
             const container = document.getElementById('history-content');
+            sortHistoryChronologicallyDesc();
+
+            const manualFormHtml = renderManualWeightFormHtml();
+
             if (!workoutHistory.length) {
-                container.innerHTML = `<div class="history-empty">История пока пуста.<br>Отметь упражнения и нажми «✅ Завершить тренировку».</div>`;
+                container.innerHTML = manualFormHtml + `<div class="history-empty">История пока пуста.<br>Внеси прошлый вес по календарю выше или заверши тренировку.</div>`;
                 return;
             }
 
@@ -1793,7 +1994,28 @@
                     ? `<div class="history-note">${escapeHtml(entry.note)}</div>`
                     : '';
 
-                const rowsHtml = entry.exercises.map(ex => {
+                const isWeightOnly = entry.entryKind === 'weight_only' || entry.workoutType === 'weight';
+
+                if (isWeightOnly) {
+                    return `
+                        <div class="history-card weight-only-card">
+                            <div class="history-top">
+                                <div>
+                                    <div class="history-title-row">
+                                        <span class="history-title">⚖️ Замер веса</span>
+                                        <span class="mode-badge weight-log">Календарь</span>
+                                    </div>
+                                    <div class="history-datetime">${escapeHtml(entry.date)}</div>
+                                </div>
+                                ${bwBlock}
+                            </div>
+                            ${noteHtml}
+                            <button class="btn-del-history" onclick="deleteHistoryEntry(${entry.id})">Удалить запись</button>
+                        </div>
+                    `;
+                }
+
+                const rowsHtml = (entry.exercises || []).map(ex => {
                     const setsInfo = ex.setCount ? ` (${ex.doneSets}/${ex.setCount} подх.)` : '';
                     return `
                         <div class="history-ex-item">
@@ -1809,6 +2031,9 @@
                 const badgeClass = isRec ? 'recovery' : 'normal';
                 const durationLabel = entry.duration
                     || (typeof entry.durationSec === 'number' ? formatDuration(entry.durationSec) : null);
+                const dateTimeLabel = entry.time
+                    ? `${escapeHtml(entry.date)} в ${escapeHtml(entry.time)}`
+                    : escapeHtml(entry.date);
 
                 return `
                     <div class="history-card">
@@ -1818,7 +2043,7 @@
                                     <span class="history-title">${escapeHtml(workoutTitle)}</span>
                                     <span class="mode-badge ${badgeClass}">${escapeHtml(badgeText)}</span>
                                 </div>
-                                <div class="history-datetime">${escapeHtml(entry.date)} в ${escapeHtml(entry.time)}</div>
+                                <div class="history-datetime">${dateTimeLabel}</div>
                             </div>
                             ${bwBlock}
                         </div>
@@ -1833,7 +2058,7 @@
                 `;
             }).join('');
 
-            container.innerHTML = chartHtml + `<div class="history-list">` + cardsHtml + `</div>`;
+            container.innerHTML = manualFormHtml + chartHtml + `<div class="history-list">` + cardsHtml + `</div>`;
         }
 
         function toggleComplete(id) {
@@ -2105,6 +2330,7 @@
         }
 
         // Init
+        sortHistoryChronologicallyDesc();
         document.getElementById('bodyweight-input').value = currentBodyweight;
         document.getElementById('workout-note-input').value = currentNote;
         renderRecoveryButton();
