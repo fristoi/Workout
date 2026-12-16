@@ -358,7 +358,7 @@
             color: white;
         }
 
-        /* Weight Input */
+        /* Numeric Weight Control */
         .weight-box {
             display: flex;
             flex-direction: column;
@@ -369,26 +369,61 @@
         .weight-label {
             font-size: 0.7rem;
             color: var(--text-muted);
-            margin-bottom: 2px;
+            margin-bottom: 3px;
         }
 
-        .weight-input {
-            width: 92px;
+        .weight-control {
+            display: inline-flex;
+            align-items: center;
             background: #141414;
             border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 6px 8px;
             border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-align: right;
-            transition: border-color 0.2s;
+            padding: 4px 8px;
+            gap: 4px;
+            transition: border-color 0.2s, background 0.2s;
         }
 
-        .weight-input:focus {
-            outline: none;
+        .weight-control:focus-within {
             border-color: var(--accent);
             background: #1a1a1a;
+        }
+
+        .weight-prefix,
+        .weight-suffix {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            user-select: none;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .weight-num-input {
+            width: 44px;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            padding: 2px 0;
+        }
+
+        .weight-num-input:focus {
+            outline: none;
+        }
+
+        .weight-static-pill {
+            background: #161616;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 5px 9px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            user-select: none;
         }
 
         /* Finish Workout Box */
@@ -928,7 +963,7 @@
                 <div class="progress-bar-fill" id="progress-fill"></div>
             </div>
             <div class="session-timer-bar" id="session-timer-bar">
-                <span id="session-timer-label">⏱ Время тренировки: отсчёт начнётся после разминки</span>
+                <span id="session-timer-label">⏱ Время тренировки: отметь разминку для старта</span>
                 <span class="session-timer-value" id="session-timer-value">00:00</span>
             </div>
         </div>
@@ -947,7 +982,7 @@
                     <div class="finish-label">Твой вес (кг)</div>
                     <div class="finish-sub">Запишется в историю вместе с датой и временем</div>
                 </div>
-                <input type="text" class="bodyweight-input" id="bodyweight-input"
+                <input type="text" inputmode="decimal" class="bodyweight-input" id="bodyweight-input"
                        placeholder="например: 64.5" oninput="updateBodyweight(this.value)">
             </div>
             <div class="note-field">
@@ -1026,17 +1061,17 @@
             },
             A: [
                 { id: 'a1', name: 'Подтягивания + негативы', sets: '4 × макс', setCount: 4, weight: 'Свой вес', rest: '3 мин', restSec: 180 },
-                { id: 'a2', name: 'Тяга гантели (упор в стул)', sets: '4 × 8–10', setCount: 4, weight: '16 кг', rest: '3 мин', restSec: 180 },
-                { id: 'a3', name: 'Ягодичный мостик', sets: '4 × 12–15', setCount: 4, weight: '28 кг', rest: '2 мин', restSec: 120 },
-                { id: 'a4', name: 'Бицепс сидя (локоть в бедро)', sets: '3 × 8–10', setCount: 3, weight: '12 кг', rest: '1.5 мин', restSec: 90 }
+                { id: 'a2', name: 'Тяга гантели (упор в стул)', sets: '4 × 8–10', setCount: 4, defaultKg: 16, weight: '16 кг', rest: '3 мин', restSec: 180 },
+                { id: 'a3', name: 'Ягодичный мостик', sets: '4 × 12–15', setCount: 4, defaultKg: 28, weight: '28 кг', rest: '2 мин', restSec: 120 },
+                { id: 'a4', name: 'Бицепс сидя (локоть в бедро)', sets: '3 × 8–10', setCount: 3, defaultKg: 12, weight: '12 кг', rest: '1.5 мин', restSec: 90 }
             ],
             B: [
-                { id: 'b1', name: 'Приседания с гантелями', sets: '3 × 10–12', setCount: 3, weight: '3 кг (кажд.)', rest: '2 мин', restSec: 120 },
+                { id: 'b1', name: 'Приседания с гантелями', sets: '3 × 10–12', setCount: 3, defaultKg: 3, dual: true, weight: '2 × 3 кг', rest: '2 мин', restSec: 120 },
                 { id: 'b2', name: 'Стульчик у стены', sets: '3 × 20–30 сек', setCount: 3, weight: '—', rest: '1.5 мин', restSec: 90 },
-                { id: 'b3', name: 'Отжимания классические (рюкзак)', sets: '4 × 10–12', setCount: 4, weight: '11 кг', rest: '2 мин', restSec: 120 },
-                { id: 'b4', name: 'Жим гантелей сидя', sets: '4 × 8–10', setCount: 4, weight: '2 × 10 кг', rest: '2 мин', restSec: 120 },
-                { id: 'b5', name: 'Отжимания узким хватом (рюкзак)', sets: '3 × 8–12', setCount: 3, weight: '11 кг', rest: '1.5 мин', restSec: 90 },
-                { id: 'b6', name: 'Подъём на носки стоя', sets: '3 × 15–20', setCount: 3, weight: '2 × 10 кг', rest: '1 мин', restSec: 60 }
+                { id: 'b3', name: 'Отжимания классические (рюкзак)', sets: '4 × 10–12', setCount: 4, defaultKg: 11, weight: '11 кг', rest: '2 мин', restSec: 120 },
+                { id: 'b4', name: 'Жим гантелей сидя', sets: '4 × 8–10', setCount: 4, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '2 мин', restSec: 120 },
+                { id: 'b5', name: 'Отжимания узким хватом (рюкзак)', sets: '3 × 8–12', setCount: 3, defaultKg: 11, weight: '11 кг', rest: '1.5 мин', restSec: 90 },
+                { id: 'b6', name: 'Подъём на носки стоя', sets: '3 × 15–20', setCount: 3, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '1 мин', restSec: 60 }
             ],
             abs: [
                 { id: 'abs1', name: 'Обратные скручивания', sets: '3 × 12–15', setCount: 3, weight: '—', rest: '1 мин', restSec: 60 },
@@ -1082,6 +1117,43 @@
         };
 
         let remoteFileSha = null;
+
+        function sanitizeNumericInput(raw) {
+            if (raw === null || raw === undefined) return '';
+            let str = String(raw).replace(',', '.');
+            // Если пришли старые строки вида "2 × 10 кг", берём последнее число (вес одной гантели)
+            const matches = str.match(/\d+(?:\.\d+)?/g);
+            if (!matches || matches.length === 0) return '';
+            return matches[matches.length - 1];
+        }
+
+        function cleanLiveNumericField(raw) {
+            let cleaned = String(raw).replace(',', '.').replace(/[^0-9.]/g, '');
+            const firstDot = cleaned.indexOf('.');
+            if (firstDot !== -1) {
+                cleaned = cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '');
+            }
+            return cleaned;
+        }
+
+        function getExerciseNumericWeight(ex) {
+            if (typeof ex.defaultKg !== 'number') return null;
+            const rawSaved = savedWeights[ex.id];
+            if (rawSaved !== undefined && rawSaved !== null && String(rawSaved).trim() !== '') {
+                const extracted = sanitizeNumericInput(rawSaved);
+                return extracted !== '' ? extracted : String(ex.defaultKg);
+            }
+            return String(ex.defaultKg);
+        }
+
+        function formatExerciseWeightForRecord(ex) {
+            if (typeof ex.defaultKg === 'number') {
+                const numStr = getExerciseNumericWeight(ex);
+                const prefix = ex.dual ? '2 × ' : '';
+                return `${prefix}${numStr} кг`;
+            }
+            return savedWeights[ex.id] !== undefined ? savedWeights[ex.id] : ex.weight;
+        }
 
         function formatDuration(totalSeconds) {
             const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
@@ -1494,12 +1566,17 @@
             const items = getWorkoutItems(currentTab);
             const exerciseSnapshot = items.map(ex => {
                 const done = !!completedState[`${currentTab}_${ex.id}`];
-                const weight = savedWeights[ex.id] !== undefined ? savedWeights[ex.id] : ex.weight;
+                const weightText = formatExerciseWeightForRecord(ex);
+                const numStr = getExerciseNumericWeight(ex);
+                const weightNum = numStr !== null ? parseFloat(numStr) : null;
                 const dots = ex.setCount ? (setsProgress[`${currentTab}_${ex.id}`] || []) : [];
                 const doneSets = dots.filter(Boolean).length;
                 return {
+                    id: ex.id,
                     name: ex.name,
-                    weight: weight,
+                    weight: weightText,
+                    weightNum: Number.isFinite(weightNum) ? weightNum : null,
+                    dual: !!ex.dual,
                     done: done,
                     setCount: ex.setCount || 0,
                     doneSets: doneSets
@@ -1786,8 +1863,16 @@
             renderWorkout();
         }
 
-        function updateWeight(id, value) {
-            savedWeights[id] = value;
+        function handleNumericWeightInput(inputEl) {
+            inputEl.value = cleanLiveNumericField(inputEl.value);
+        }
+
+        function commitNumericWeight(id, inputEl) {
+            const ex = findExerciseById(id);
+            const cleaned = cleanLiveNumericField(inputEl.value).replace(/\.$/, '');
+            const finalVal = cleaned !== '' ? cleaned : String(ex ? ex.defaultKg : '');
+            inputEl.value = finalVal;
+            savedWeights[id] = finalVal;
             localStorage.setItem('workout_weights', JSON.stringify(savedWeights));
         }
 
@@ -1839,9 +1924,39 @@
             return `<div class="sets-dots">${dots.join('')}</div>`;
         }
 
+        function renderWeightControl(ex) {
+            if (typeof ex.defaultKg === 'number') {
+                const numVal = getExerciseNumericWeight(ex);
+                const prefixHtml = ex.dual ? `<span class="weight-prefix">2 ×</span>` : '';
+                return `
+                    <div class="weight-box">
+                        <span class="weight-label">${ex.dual ? 'Вес 1 гантели' : 'Вес'}</span>
+                        <div class="weight-control">
+                            ${prefixHtml}
+                            <input type="text"
+                                   inputmode="decimal"
+                                   class="weight-num-input"
+                                   value="${escapeAttr(numVal)}"
+                                   oninput="handleNumericWeightInput(this)"
+                                   onchange="commitNumericWeight('${ex.id}', this)"
+                                   onfocus="this.select()">
+                            <span class="weight-suffix">кг</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const staticText = savedWeights[ex.id] !== undefined ? savedWeights[ex.id] : ex.weight;
+            return `
+                <div class="weight-box">
+                    <span class="weight-label">Инфо</span>
+                    <div class="weight-static-pill">${escapeHtml(staticText)}</div>
+                </div>
+            `;
+        }
+
         function createExerciseCard(ex) {
             const isChecked = !!completedState[`${currentTab}_${ex.id}`];
-            const currentWeight = savedWeights[ex.id] !== undefined ? savedWeights[ex.id] : ex.weight;
 
             const restHtml = ex.restSec > 0
                 ? `<button class="rest-btn" onclick="startTimer(${ex.restSec}, '${escapeAttr(ex.name)}')" title="Запустить таймер отдыха">⏱ ${ex.rest}</button>`
@@ -1861,12 +1976,7 @@
                         </div>
                         ${renderSetDots(ex)}
                     </div>
-                    <div class="weight-box">
-                        <span class="weight-label">Вес / инфо</span>
-                        <input type="text" class="weight-input" value="${escapeAttr(currentWeight)}"
-                               onchange="updateWeight('${ex.id}', this.value)"
-                               onfocus="this.select()">
-                    </div>
+                    ${renderWeightControl(ex)}
                 </div>
             `;
         }
