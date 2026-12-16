@@ -1121,7 +1121,6 @@
         function sanitizeNumericInput(raw) {
             if (raw === null || raw === undefined) return '';
             let str = String(raw).replace(',', '.');
-            // Если пришли старые строки вида "2 × 10 кг", берём последнее число (вес одной гантели)
             const matches = str.match(/\d+(?:\.\d+)?/g);
             if (!matches || matches.length === 0) return '';
             return matches[matches.length - 1];
@@ -1475,13 +1474,15 @@
         }
 
         function getWorkoutItems(tabName) {
-            return [
+            const items = [
                 DEFAULT_DATA.warmup,
-                ...DEFAULT_DATA[tabName],
-                ...DEFAULT_DATA.abs,
-                ...DEFAULT_DATA.posture,
-                DEFAULT_DATA.cooldown
+                ...DEFAULT_DATA[tabName]
             ];
+            if (tabName === 'B') {
+                items.push(...DEFAULT_DATA.abs);
+            }
+            items.push(...DEFAULT_DATA.posture, DEFAULT_DATA.cooldown);
+            return items;
         }
 
         function findExerciseById(id) {
@@ -1995,6 +1996,15 @@
             document.getElementById('progress-text').textContent = `${done} / ${total} (${percent}%)`;
             document.getElementById('progress-fill').style.width = `${percent}%`;
 
+            const absSectionHtml = currentTab === 'B'
+                ? `
+                    <div class="section-title">Блок на пресс</div>
+                    <div class="exercise-list">
+                        ${DEFAULT_DATA.abs.map(createExerciseCard).join('')}
+                    </div>
+                `
+                : '';
+
             container.innerHTML = `
                 <div class="section-title">Разминка</div>
                 ${createExerciseCard(DEFAULT_DATA.warmup)}
@@ -2004,10 +2014,7 @@
                     ${mainExercises.map(createExerciseCard).join('')}
                 </div>
 
-                <div class="section-title">Блок на пресс</div>
-                <div class="exercise-list">
-                    ${DEFAULT_DATA.abs.map(createExerciseCard).join('')}
-                </div>
+                ${absSectionHtml}
 
                 <div class="section-title">Блок на осанку</div>
                 <div class="exercise-list">
