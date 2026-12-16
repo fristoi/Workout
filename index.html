@@ -135,7 +135,7 @@
             color: #fff;
         }
 
-        /* Progress Bar */
+        /* Progress & Workout Stopwatch */
         .progress-container {
             margin-bottom: 20px;
         }
@@ -163,15 +163,44 @@
             transition: width 0.25s ease;
         }
 
+        .session-timer-bar {
+            margin-top: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .session-timer-bar.running {
+            border-color: rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.08);
+            color: #d1fae5;
+        }
+
+        .session-timer-value {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-main);
+        }
+
         /* Sections */
         .section-title {
             font-size: 1.05rem;
             font-weight: 600;
-            margin: 22px 0 10px;
+            margin: 20px 0 10px;
             color: var(--text-main);
             display: flex;
             align-items: center;
             gap: 8px;
+        }
+
+        .section-title:first-child {
+            margin-top: 4px;
         }
 
         /* Exercise Cards */
@@ -618,6 +647,13 @@
             color: var(--success);
             margin-bottom: 8px;
             font-weight: 600;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-duration {
+            color: #93c5fd;
         }
 
         .history-note {
@@ -891,6 +927,10 @@
             <div class="progress-bar-bg">
                 <div class="progress-bar-fill" id="progress-fill"></div>
             </div>
+            <div class="session-timer-bar" id="session-timer-bar">
+                <span id="session-timer-label">⏱ Время тренировки: отсчёт начнётся после разминки</span>
+                <span class="session-timer-value" id="session-timer-value">00:00</span>
+            </div>
         </div>
 
         <div id="workout-content"></div>
@@ -975,6 +1015,15 @@
 
     <script>
         const DEFAULT_DATA = {
+            warmup: {
+                id: 'warm1',
+                name: 'Разминка (суставная / лёгкая активность)',
+                sets: '5–10 мин',
+                setCount: 0,
+                weight: '—',
+                rest: '—',
+                restSec: 0
+            },
             A: [
                 { id: 'a1', name: 'Подтягивания + негативы', sets: '4 × макс', setCount: 4, weight: 'Свой вес', rest: '3 мин', restSec: 180 },
                 { id: 'a2', name: 'Тяга гантели (упор в стул)', sets: '4 × 8–10', setCount: 4, weight: '16 кг', rest: '3 мин', restSec: 180 },
@@ -1022,6 +1071,7 @@
         let currentBodyweight = localStorage.getItem('workout_bodyweight') || '';
         let currentNote = localStorage.getItem('workout_current_note') || '';
         let isRecoveryMode = localStorage.getItem('workout_recovery_mode') === 'true';
+        let workoutStartTime = Number(localStorage.getItem('workout_start_time')) || null;
         let workoutHistory = JSON.parse(localStorage.getItem('workout_history')) || [];
         let ghConfig = JSON.parse(localStorage.getItem('workout_gh_config')) || {
             owner: '',
@@ -1032,6 +1082,53 @@
         };
 
         let remoteFileSha = null;
+
+        function formatDuration(totalSeconds) {
+            const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+            const hrs = Math.floor(sec / 3600);
+            const mins = Math.floor((sec % 3600) / 60);
+            const remSec = sec % 60;
+
+            if (hrs > 0) {
+                return `${hrs} ч ${String(mins).padStart(2, '0')} мин ${String(remSec).padStart(2, '0')} сек`;
+            }
+            if (mins > 0) {
+                return `${mins} мин ${String(remSec).padStart(2, '0')} сек`;
+            }
+            return `${remSec} сек`;
+        }
+
+        function formatStopwatch(totalSeconds) {
+            const sec = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+            const hrs = Math.floor(sec / 3600);
+            const mins = Math.floor((sec % 3600) / 60);
+            const remSec = sec % 60;
+
+            if (hrs > 0) {
+                return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+        }
+
+        function updateSessionTimerUI() {
+            const bar = document.getElementById('session-timer-bar');
+            const label = document.getElementById('session-timer-label');
+            const valEl = document.getElementById('session-timer-value');
+            if (!bar || !label || !valEl) return;
+
+            if (workoutStartTime) {
+                const elapsedSec = Math.max(0, Math.floor((Date.now() - workoutStartTime) / 1000));
+                bar.classList.add('running');
+                label.textContent = '⏱ Время тренировки (с разминки)';
+                valEl.textContent = formatStopwatch(elapsedSec);
+            } else {
+                bar.classList.remove('running');
+                label.textContent = '⏱ Время тренировки: отметь разминку для старта';
+                valEl.textContent = '00:00';
+            }
+        }
+
+        setInterval(updateSessionTimerUI, 1000);
 
         function renderRecoveryButton() {
             const btn = document.getElementById('recovery-toggle-btn');
@@ -1087,6 +1184,7 @@
                 bodyweight: currentBodyweight,
                 note: currentNote,
                 recoveryMode: isRecoveryMode,
+                workoutStartTime: workoutStartTime,
                 weights: savedWeights,
                 completed: completedState,
                 setsProgress: setsProgress,
@@ -1161,11 +1259,19 @@
                     localStorage.setItem('workout_recovery_mode', String(isRecoveryMode));
                     renderRecoveryButton();
                 }
+                if (typeof parsed.workoutStartTime === 'number' && parsed.workoutStartTime > 0) {
+                    workoutStartTime = parsed.workoutStartTime;
+                    localStorage.setItem('workout_start_time', String(workoutStartTime));
+                } else if (parsed.workoutStartTime === null) {
+                    workoutStartTime = null;
+                    localStorage.removeItem('workout_start_time');
+                }
                 if (parsed.activeTab === 'A' || parsed.activeTab === 'B' || parsed.activeTab === 'history') {
                     currentTab = parsed.activeTab;
                     localStorage.setItem('workout_active_tab', currentTab);
                 }
 
+                updateSessionTimerUI();
                 applyTabUI();
                 setStatus('ok', 'Загружено с GitHub');
                 updateLastSyncTime();
@@ -1267,6 +1373,7 @@
             if (isHistory) {
                 renderHistory();
             } else {
+                updateSessionTimerUI();
                 renderWorkout();
             }
         }
@@ -1297,6 +1404,7 @@
 
         function getWorkoutItems(tabName) {
             return [
+                DEFAULT_DATA.warmup,
                 ...DEFAULT_DATA[tabName],
                 ...DEFAULT_DATA.abs,
                 ...DEFAULT_DATA.posture,
@@ -1306,6 +1414,7 @@
 
         function findExerciseById(id) {
             const all = [
+                DEFAULT_DATA.warmup,
                 ...DEFAULT_DATA.A,
                 ...DEFAULT_DATA.B,
                 ...DEFAULT_DATA.abs,
@@ -1375,6 +1484,11 @@
             const noteValue = noteInput.value.trim();
             const wasRecovery = isRecoveryMode;
 
+            const elapsedSec = workoutStartTime
+                ? Math.max(0, Math.floor((Date.now() - workoutStartTime) / 1000))
+                : 0;
+            const durationText = formatDuration(elapsedSec);
+
             updateBodyweight(bwValue);
 
             const items = getWorkoutItems(currentTab);
@@ -1411,6 +1525,8 @@
                 modeLabel: wasRecovery ? 'Восстановительная' : 'Обычная',
                 date: dateStr,
                 time: timeStr,
+                durationSec: elapsedSec,
+                duration: durationText,
                 bodyweight: bwValue || null,
                 note: noteValue || '',
                 doneCount: doneCount,
@@ -1429,6 +1545,10 @@
             localStorage.setItem('workout_recovery_mode', 'false');
             renderRecoveryButton();
 
+            workoutStartTime = null;
+            localStorage.removeItem('workout_start_time');
+            updateSessionTimerUI();
+
             const prefix = `${currentTab}_`;
             Object.keys(completedState).forEach(key => {
                 if (key.startsWith(prefix)) {
@@ -1445,7 +1565,7 @@
 
             renderWorkout();
             const modeText = wasRecovery ? ' (восстановительная)' : '';
-            alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}). Не забудь нажать «Сохранить на GitHub», чтобы обновить JSON.`);
+            alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}).\nВремя тренировки: ${durationText}.\nНе забудь нажать «Сохранить на GitHub», чтобы обновить JSON.`);
         }
 
         function deleteHistoryEntry(id) {
@@ -1609,6 +1729,8 @@
                 const isRec = !!entry.isRecovery;
                 const badgeText = entry.modeLabel || (isRec ? 'Восстановительная' : 'Обычная');
                 const badgeClass = isRec ? 'recovery' : 'normal';
+                const durationLabel = entry.duration
+                    || (typeof entry.durationSec === 'number' ? formatDuration(entry.durationSec) : null);
 
                 return `
                     <div class="history-card">
@@ -1622,7 +1744,10 @@
                             </div>
                             ${bwBlock}
                         </div>
-                        <div class="history-summary">Выполнено: ${entry.doneCount} из ${entry.totalCount}</div>
+                        <div class="history-summary">
+                            <span>Выполнено: ${entry.doneCount} из ${entry.totalCount}</span>
+                            ${durationLabel ? `<span class="history-duration">⏱ Время: ${escapeHtml(durationLabel)}</span>` : ''}
+                        </div>
                         ${noteHtml}
                         <div class="history-exercises">${rowsHtml}</div>
                         <button class="btn-del-history" onclick="deleteHistoryEntry(${entry.id})">Удалить запись</button>
@@ -1638,6 +1763,19 @@
             const nextChecked = !completedState[key];
             completedState[key] = nextChecked;
             localStorage.setItem('workout_completed', JSON.stringify(completedState));
+
+            if (id === DEFAULT_DATA.warmup.id) {
+                if (nextChecked) {
+                    if (!workoutStartTime) {
+                        workoutStartTime = Date.now();
+                        localStorage.setItem('workout_start_time', String(workoutStartTime));
+                    }
+                } else {
+                    workoutStartTime = null;
+                    localStorage.removeItem('workout_start_time');
+                }
+                updateSessionTimerUI();
+            }
 
             const ex = findExerciseById(id);
             if (ex && ex.setCount) {
@@ -1668,6 +1806,10 @@
             });
             localStorage.setItem('workout_completed', JSON.stringify(completedState));
             localStorage.setItem('workout_sets_progress', JSON.stringify(setsProgress));
+
+            workoutStartTime = null;
+            localStorage.removeItem('workout_start_time');
+            updateSessionTimerUI();
             renderWorkout();
         }
 
@@ -1744,6 +1886,9 @@
             document.getElementById('progress-fill').style.width = `${percent}%`;
 
             container.innerHTML = `
+                <div class="section-title">Разминка</div>
+                ${createExerciseCard(DEFAULT_DATA.warmup)}
+
                 <div class="section-title">${WORKOUT_LABELS[currentTab]}</div>
                 <div class="exercise-list">
                     ${mainExercises.map(createExerciseCard).join('')}
@@ -1846,6 +1991,7 @@
         document.getElementById('bodyweight-input').value = currentBodyweight;
         document.getElementById('workout-note-input').value = currentNote;
         renderRecoveryButton();
+        updateSessionTimerUI();
         applyTabUI();
         if (isGhConfigured()) {
             setStatus('ok', 'GitHub настроен');
