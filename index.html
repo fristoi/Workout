@@ -42,7 +42,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 8px;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
         }
 
@@ -53,19 +53,30 @@
 
         .header-actions {
             display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            max-width: 100%;
+        }
+
+        .header-actions::-webkit-scrollbar {
+            display: none;
         }
 
         .btn-small {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 6px 10px;
+            padding: 6px 8px;
             border-radius: 8px;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             cursor: pointer;
             transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .btn-small:hover {
@@ -79,32 +90,60 @@
             font-weight: 600;
         }
 
-        .sync-status {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            margin-bottom: 14px;
-            min-height: 20px;
-        }
-
         .status-badge {
+            position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            border-radius: 6px;
         }
 
         .status-dot {
-            width: 7px;
-            height: 7px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
             background: #6b7280;
+            display: inline-block;
+            transition: transform 0.15s ease;
+        }
+
+        .status-badge:hover .status-dot {
+            transform: scale(1.2);
         }
 
         .status-dot.ok { background: var(--success); }
         .status-dot.syncing { background: var(--warning); }
         .status-dot.err { background: var(--danger); }
+
+        .status-tooltip {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            background: #1f2937;
+            border: 1px solid var(--border-color);
+            color: #f3f4f6;
+            padding: 5px 9px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            z-index: 150;
+        }
+
+        .status-badge:hover .status-tooltip,
+        .status-badge:focus .status-tooltip,
+        .status-badge.show-tip .status-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
 
         /* Tabs */
         .tabs {
@@ -1063,20 +1102,16 @@
     <header>
         <h1>График тренировок</h1>
         <div class="header-actions">
-            <button class="btn-small btn-save-gh" onclick="pushToGitHub()" title="Перезаписать JSON на GitHub">💾 Сохранить на GitHub</button>
+            <button class="btn-small btn-save-gh" onclick="pushToGitHub()" title="Сохранить на GitHub">💾 на GitHub</button>
             <button class="btn-small" onclick="syncFromGitHub(true)" title="Загрузить JSON с GitHub">☁️ Загрузить</button>
             <button class="btn-small" onclick="openSettings()" title="Настройки GitHub">⚙️ GitHub</button>
             <button class="btn-small" onclick="resetCheckboxes()">Сброс галок</button>
+            <span class="status-badge" id="status-badge" tabindex="0" title="GitHub не настроен" aria-label="GitHub не настроен" onclick="toggleStatusTooltip(event)">
+                <span class="status-dot" id="status-dot"></span>
+                <span class="status-tooltip" id="status-tooltip">GitHub не настроен</span>
+            </span>
         </div>
     </header>
-
-    <div class="sync-status">
-        <span class="status-badge">
-            <span class="status-dot" id="status-dot"></span>
-            <span id="status-text">GitHub не настроен (локальный режим)</span>
-        </span>
-        <span id="last-sync-time"></span>
-    </div>
 
     <div class="tabs">
         <button class="tab-btn active" id="tab-A" onclick="switchTab('A')">Тренировка А</button>
@@ -1420,16 +1455,30 @@
 
         function setStatus(type, text) {
             const dot = document.getElementById('status-dot');
-            const label = document.getElementById('status-text');
+            const badge = document.getElementById('status-badge');
+            const tooltip = document.getElementById('status-tooltip');
             dot.className = 'status-dot' + (type ? ' ' + type : '');
-            label.textContent = text;
+            if (badge) {
+                badge.title = text;
+                badge.setAttribute('aria-label', text);
+            }
+            if (tooltip) {
+                tooltip.textContent = text;
+            }
         }
 
-        function updateLastSyncTime() {
-            const now = new Date();
-            document.getElementById('last-sync-time').textContent =
-                now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        function toggleStatusTooltip(e) {
+            e.stopPropagation();
+            const badge = document.getElementById('status-badge');
+            if (badge) {
+                badge.classList.toggle('show-tip');
+            }
         }
+
+        document.addEventListener('click', () => {
+            const badge = document.getElementById('status-badge');
+            if (badge) badge.classList.remove('show-tip');
+        });
 
         function isGhConfigured() {
             return !!(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
@@ -1491,7 +1540,7 @@
                     remoteFileSha = null;
                     setStatus('ok', 'Файл ещё не создан на GitHub');
                     if (showAlertOnMissing) {
-                        alert('Файл по этому пути пока не найден. Нажми «Сохранить на GitHub», чтобы создать его.');
+                        alert('Файл по этому пути пока не найден. Нажми «💾 на GitHub», чтобы создать его.');
                     }
                     return;
                 }
@@ -1550,7 +1599,6 @@
                 updateSessionTimerUI();
                 applyTabUI();
                 setStatus('ok', 'Загружено с GitHub');
-                updateLastSyncTime();
             } catch (e) {
                 setStatus('err', 'Ошибка загрузки: ' + e.message);
             }
@@ -1602,7 +1650,6 @@
                 const result = await putRes.json();
                 remoteFileSha = result.content.sha;
                 setStatus('ok', 'JSON перезаписан на GitHub');
-                updateLastSyncTime();
             } catch (e) {
                 setStatus('err', 'Ошибка сохранения: ' + e.message);
             }
@@ -1634,6 +1681,8 @@
             closeSettings();
             if (isGhConfigured()) {
                 setStatus('ok', 'GitHub настроен');
+            } else {
+                setStatus('', 'GitHub не настроен');
             }
         }
 
@@ -1851,7 +1900,7 @@
 
             renderWorkout();
             const modeText = wasRecovery ? ' (восстановительная)' : '';
-            alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}).\nВремя тренировки: ${durationText}.\nНе забудь нажать «Сохранить на GitHub», чтобы обновить JSON.`);
+            alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}).\nВремя тренировки: ${durationText}.\nНе забудь нажать «💾 на GitHub», чтобы обновить JSON.`);
         }
 
         function addPastWeightEntry() {
@@ -2482,6 +2531,8 @@
         applyTabUI();
         if (isGhConfigured()) {
             setStatus('ok', 'GitHub настроен');
+        } else {
+            setStatus('', 'GitHub не настроен');
         }
     </script>
 </body>
