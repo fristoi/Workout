@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-16T11:46:27.067Z",
-  "activeTab": "history",
+  "updatedAt": "2026-12-18T07:57:56.917Z",
+  "activeTab": "A",
   "bodyweight": "69.55",
   "note": "",
   "recoveryMode": false,
@@ -9,19 +9,13 @@
     "b3": "9 кг",
     "b4": "9",
     "b5": "9 кг",
-    "b6": "2 × 9 кг"
+    "b6": "2 × 9 кг",
+    "a2": "14",
+    "a3": "20",
+    "a4": "11"
   },
-  "completed": {
-    "A_a1": false
-  },
-  "setsProgress": {
-    "A_a1": [
-      false,
-      false,
-      false,
-      false
-    ]
-  },
+  "completed": {},
+  "setsProgress": {},
   "history": [
     {
       "id": 1797418055639,
