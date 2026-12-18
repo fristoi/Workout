@@ -148,8 +148,8 @@
         /* Tabs */
         .tabs {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 6px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
             margin-bottom: 16px;
             background: var(--card-bg);
             padding: 4px;
@@ -158,15 +158,16 @@
         }
 
         .tab-btn {
-            padding: 10px 6px;
+            padding: 9px 4px;
             border: none;
             border-radius: 8px;
             background: transparent;
             color: var(--text-muted);
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
             cursor: pointer;
             transition: all 0.2s;
+            white-space: nowrap;
         }
 
         .tab-btn.active {
@@ -381,12 +382,20 @@
             align-items: center;
         }
 
-        /* Set Dots */
+        /* Set Dots & Quick +/- Controls */
+        .sets-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 8px;
+        }
+
         .sets-dots {
             display: flex;
             align-items: center;
-            gap: 7px;
-            margin-top: 8px;
+            gap: 6px;
+            flex-wrap: wrap;
         }
 
         .set-dot {
@@ -414,6 +423,40 @@
             border-color: var(--success);
             color: #fff;
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+
+        .set-step-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 2px;
+        }
+
+        .set-step-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 1px solid #3f3f46;
+            background: #18181b;
+            color: #d4d4d8;
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .set-step-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: #27272a;
+        }
+
+        .set-step-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
         }
 
         .rest-btn {
@@ -623,6 +666,165 @@
 
         .btn-finish:hover {
             opacity: 0.92;
+        }
+
+        /* Program Tab */
+        .program-section-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            margin-bottom: 12px;
+            padding-bottom: 2px;
+        }
+
+        .program-section-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .prog-sec-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 7px 11px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .prog-sec-btn.active {
+            background: rgba(59, 130, 246, 0.18);
+            border-color: var(--accent);
+            color: #dbeafe;
+        }
+
+        .program-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .program-toolbar-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-add-ex {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-prog-gh {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-prog-gh:hover {
+            border-color: var(--accent);
+        }
+
+        .program-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .program-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .program-ex-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .program-ex-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .prog-tag {
+            background: #151515;
+            border: 1px solid var(--border-color);
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+
+        .program-card-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .prog-icon-btn {
+            background: #161616;
+            border: 1px solid #333;
+            color: #e5e7eb;
+            padding: 5px 8px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .prog-icon-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+        }
+
+        .prog-icon-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .prog-icon-btn.del:hover:not(:disabled) {
+            border-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        .program-sets-quick {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .program-footer-reset {
+            margin-top: 16px;
+            text-align: center;
         }
 
         /* History Toolbar & Chart */
@@ -1096,7 +1298,8 @@
         }
 
         .field input,
-        .field textarea {
+        .field textarea,
+        .field select {
             width: 100%;
             background: #141414;
             border: 1px solid var(--border-color);
@@ -1107,6 +1310,26 @@
             color-scheme: dark;
         }
 
+        .field-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .check-inline {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            margin-top: 6px;
+            cursor: pointer;
+        }
+
+        .check-inline input {
+            width: auto;
+        }
+
         .field textarea {
             min-height: 76px;
             resize: vertical;
@@ -1114,7 +1337,8 @@
         }
 
         .field input:focus,
-        .field textarea:focus {
+        .field textarea:focus,
+        .field select:focus {
             outline: none;
             border-color: var(--accent);
         }
@@ -1189,8 +1413,8 @@
     <header>
         <h1>График тренировок</h1>
         <div class="header-actions">
-            <button class="btn-small btn-save-gh" onclick="pushToGitHub()" title="Сохранить на GitHub">💾 на GitHub</button>
-            <button class="btn-small" onclick="syncFromGitHub(true)" title="Загрузить JSON с GitHub">☁️ Загрузить</button>
+            <button class="btn-small btn-save-gh" onclick="pushToGitHub()" title="Сохранить историю и данные на GitHub">💾 на GitHub</button>
+            <button class="btn-small" onclick="syncFromGitHub(true)" title="Загрузить данные с GitHub">☁️ Загрузить</button>
             <button class="btn-small" onclick="openSettings()" title="Настройки GitHub">⚙️ GitHub</button>
             <button class="btn-small" onclick="resetCheckboxes()">Сброс галок</button>
             <span class="status-badge" id="status-badge" tabindex="0" title="GitHub не настроен" aria-label="GitHub не настроен" onclick="toggleStatusTooltip(event)">
@@ -1204,6 +1428,7 @@
         <button class="tab-btn active" id="tab-A" onclick="switchTab('A')">Тренировка А</button>
         <button class="tab-btn" id="tab-B" onclick="switchTab('B')">Тренировка Б</button>
         <button class="tab-btn" id="tab-history" onclick="switchTab('history')">📜 История</button>
+        <button class="tab-btn" id="tab-program" onclick="switchTab('program')" aria-label="Настройки">⚙️</button>
     </div>
 
     <div id="workout-view">
@@ -1256,6 +1481,10 @@
 
     <div id="history-view" style="display: none;">
         <div id="history-content"></div>
+    </div>
+
+    <div id="program-view" style="display: none;">
+        <div id="program-content"></div>
     </div>
 
     <!-- Таймер отдыха -->
@@ -1334,6 +1563,78 @@
         </div>
     </div>
 
+    <!-- Модалка добавления/редактирования упражнения в программе -->
+    <div class="modal-backdrop" id="edit-program-ex-modal">
+        <div class="modal">
+            <h2 id="prog-modal-title">Упражнение</h2>
+
+            <div class="field">
+                <label for="prog-ex-name">Название упражнения</label>
+                <input type="text" id="prog-ex-name" placeholder="например: Жим гантелей лёжа">
+            </div>
+
+            <div class="field">
+                <label for="prog-ex-mode">Формат упражнения</label>
+                <select id="prog-ex-mode" onchange="updateProgramModalFields()">
+                    <option value="sets">С подходами (кружки 1, 2, 3...)</option>
+                    <option value="none">Без подходов (разминка / дорожка / цикл)</option>
+                </select>
+            </div>
+
+            <div class="field-row-2">
+                <div class="field" id="prog-setcount-field">
+                    <label for="prog-ex-setcount">Количество подходов</label>
+                    <input type="number" min="1" max="12" id="prog-ex-setcount" value="3">
+                </div>
+                <div class="field">
+                    <label for="prog-ex-reps">Повторения / формат</label>
+                    <input type="text" id="prog-ex-reps" placeholder="например: 3 × 10–12">
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="prog-ex-weight-type">Тип веса / инфо</label>
+                <select id="prog-ex-weight-type" onchange="updateProgramModalFields()">
+                    <option value="numeric">Числовой вес (кг)</option>
+                    <option value="static">Текст / свой вес / без веса</option>
+                </select>
+            </div>
+
+            <div id="prog-numeric-weight-fields">
+                <div class="field">
+                    <label for="prog-ex-kg">Рабочий вес по умолчанию (кг)</label>
+                    <input type="text" inputmode="decimal" id="prog-ex-kg" placeholder="например: 12"
+                           oninput="this.value = cleanLiveNumericField(this.value)">
+                </div>
+                <label class="check-inline">
+                    <input type="checkbox" id="prog-ex-dual">
+                    <span>Две гантели (показывать префикс 2 ×)</span>
+                </label>
+            </div>
+
+            <div class="field" id="prog-static-weight-field" style="display:none; margin-top:10px;">
+                <label for="prog-ex-static">Текст веса / длительности</label>
+                <input type="text" id="prog-ex-static" placeholder="например: Свой вес, — или 10 мин">
+            </div>
+
+            <div class="field-row-2" style="margin-top:12px;">
+                <div class="field" id="prog-rest-sets-field">
+                    <label for="prog-ex-rest-sec">Отдых между подходами (сек)</label>
+                    <input type="number" min="0" max="900" id="prog-ex-rest-sec" value="120">
+                </div>
+                <div class="field" id="prog-rest-after-field">
+                    <label for="prog-ex-after-sec">Отдых после упражнения (сек)</label>
+                    <input type="number" min="0" max="900" id="prog-ex-after-sec" value="180">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeProgramExModal()">Отмена</button>
+                <button class="btn-primary" onclick="saveProgramExModal()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Модалка настроек GitHub -->
     <div class="modal-backdrop" id="settings-modal">
         <div class="modal">
@@ -1347,8 +1648,12 @@
                 <input type="text" id="gh-repo" placeholder="например: workout">
             </div>
             <div class="field">
-                <label>Путь к JSON-файлу в репозитории</label>
+                <label>Путь к JSON истории и весов</label>
                 <input type="text" id="gh-path" placeholder="например: workout-data.json">
+            </div>
+            <div class="field">
+                <label>Путь к JSON базы программы</label>
+                <input type="text" id="gh-program-path" placeholder="например: workout-program.json">
             </div>
             <div class="field">
                 <label>Ветка</label>
@@ -1366,49 +1671,47 @@
     </div>
 
     <script>
-        const DEFAULT_DATA = {
-            warmup: {
-                id: 'warm1',
-                name: 'Разминка (суставная / лёгкая активность)',
-                sets: '5–10 мин',
-                setCount: 0,
-                weight: '—',
-                rest: '—',
-                restSec: 0
-            },
+        const DEFAULT_PROGRAM = {
+            warmup: [
+                { id: 'warm1', name: 'Разминка (суставная / лёгкая активность)', sets: '5–10 мин', setCount: 0, weight: '—', rest: '—', restSec: 0, afterRestSec: 0 }
+            ],
             A: [
-                { id: 'a1', name: 'Подтягивания + негативы', sets: '4 × макс', setCount: 4, weight: 'Свой вес', rest: '3 мин', restSec: 180 },
-                { id: 'a2', name: 'Тяга гантели (упор в стул)', sets: '4 × 8–10', setCount: 4, defaultKg: 16, weight: '16 кг', rest: '3 мин', restSec: 180 },
-                { id: 'a3', name: 'Ягодичный мостик', sets: '4 × 12–15', setCount: 4, defaultKg: 28, weight: '28 кг', rest: '2 мин', restSec: 120 },
-                { id: 'a4', name: 'Бицепс сидя (локоть в бедро)', sets: '3 × 8–10', setCount: 3, defaultKg: 12, weight: '12 кг', rest: '1.5 мин', restSec: 90 }
+                { id: 'a1', name: 'Подтягивания + негативы', sets: '4 × макс', setCount: 4, weight: 'Свой вес', rest: '3 мин', restSec: 180, afterRestSec: 180 },
+                { id: 'a2', name: 'Тяга гантели (упор в стул)', sets: '4 × 8–10', setCount: 4, defaultKg: 16, weight: '16 кг', rest: '3 мин', restSec: 180, afterRestSec: 180 },
+                { id: 'a3', name: 'Ягодичный мостик', sets: '4 × 12–15', setCount: 4, defaultKg: 28, weight: '28 кг', rest: '2 мин', restSec: 120, afterRestSec: 180 },
+                { id: 'a4', name: 'Бицепс сидя (локоть в бедро)', sets: '3 × 8–10', setCount: 3, defaultKg: 12, weight: '12 кг', rest: '1.5 мин', restSec: 90, afterRestSec: 120 }
             ],
             B: [
-                { id: 'b1', name: 'Приседания с гантелями', sets: '3 × 10–12', setCount: 3, defaultKg: 3, dual: true, weight: '2 × 3 кг', rest: '2 мин', restSec: 120 },
-                { id: 'b2', name: 'Стульчик у стены', sets: '3 × 20–30 сек', setCount: 3, weight: '—', rest: '1.5 мин', restSec: 90 },
-                { id: 'b3', name: 'Отжимания классические (рюкзак)', sets: '4 × 10–12', setCount: 4, defaultKg: 11, weight: '11 кг', rest: '2 мин', restSec: 120 },
-                { id: 'b4', name: 'Жим гантелей сидя', sets: '4 × 8–10', setCount: 4, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '2 мин', restSec: 120 },
-                { id: 'b5', name: 'Отжимания узким хватом (рюкзак)', sets: '3 × 8–12', setCount: 3, defaultKg: 11, weight: '11 кг', rest: '1.5 мин', restSec: 90 },
-                { id: 'b6', name: 'Подъём на носки стоя', sets: '3 × 15–20', setCount: 3, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '1 мин', restSec: 60 }
+                { id: 'b1', name: 'Приседания с гантелями', sets: '3 × 10–12', setCount: 3, defaultKg: 3, dual: true, weight: '2 × 3 кг', rest: '2 мин', restSec: 120, afterRestSec: 180 },
+                { id: 'b2', name: 'Стульчик у стены', sets: '3 × 20–30 сек', setCount: 3, weight: '—', rest: '1.5 мин', restSec: 90, afterRestSec: 180 },
+                { id: 'b3', name: 'Отжимания классические (рюкзак)', sets: '4 × 10–12', setCount: 4, defaultKg: 11, weight: '11 кг', rest: '2 мин', restSec: 120, afterRestSec: 180 },
+                { id: 'b4', name: 'Жим гантелей сидя', sets: '4 × 8–10', setCount: 4, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '2 мин', restSec: 120, afterRestSec: 180 },
+                { id: 'b5', name: 'Отжимания узким хватом (рюкзак)', sets: '3 × 8–12', setCount: 3, defaultKg: 11, weight: '11 кг', rest: '1.5 мин', restSec: 90, afterRestSec: 120 },
+                { id: 'b6', name: 'Подъём на носки стоя', sets: '3 × 15–20', setCount: 3, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '1 мин', restSec: 60, afterRestSec: 120 }
             ],
             abs: [
-                { id: 'abs1', name: 'Обратные скручивания', sets: '3 × 12–15', setCount: 3, weight: '—', rest: '1 мин', restSec: 60 },
-                { id: 'abs2', name: 'Русские скручивания', sets: '3 × 12–15', setCount: 3, weight: '—', rest: '1 мин', restSec: 60 },
-                { id: 'abs3', name: 'Велосипед', sets: '3 × 15–20', setCount: 3, weight: '—', rest: '1 мин', restSec: 60 }
+                { id: 'abs1', name: 'Обратные скручивания', sets: '3 × 12–15', setCount: 3, weight: '—', rest: '1 мин', restSec: 60, afterRestSec: 90 },
+                { id: 'abs2', name: 'Русские скручивания', sets: '3 × 12–15', setCount: 3, weight: '—', rest: '1 мин', restSec: 60, afterRestSec: 90 },
+                { id: 'abs3', name: 'Велосипед', sets: '3 × 15–20', setCount: 3, weight: '—', rest: '1 мин', restSec: 60, afterRestSec: 90 }
             ],
             posture: [
-                { id: 'pos1', name: 'Кошка-корова', sets: '6–8 циклов', setCount: 0, weight: '—', rest: '—', restSec: 0 },
-                { id: 'pos2', name: 'Вакуум живота', sets: '3 × 10 сек', setCount: 3, weight: '—', rest: '30–45 сек', restSec: 40 },
-                { id: 'pos3', name: 'Планка на прямых ногах', sets: '3 × 30 сек', setCount: 3, weight: '—', rest: '1 мин', restSec: 60 },
-                { id: 'pos4', name: 'Растяжка паха стоя', sets: '2 × 30 сек (на ногу)', setCount: 2, weight: '—', rest: '—', restSec: 0 }
+                { id: 'pos1', name: 'Кошка-корова', sets: '6–8 циклов', setCount: 0, weight: '—', rest: '—', restSec: 0, afterRestSec: 0 },
+                { id: 'pos2', name: 'Вакуум живота', sets: '3 × 10 сек', setCount: 3, weight: '—', rest: '30–45 сек', restSec: 40, afterRestSec: 60 },
+                { id: 'pos3', name: 'Планка на прямых ногах', sets: '3 × 30 сек', setCount: 3, weight: '—', rest: '1 мин', restSec: 60, afterRestSec: 60 },
+                { id: 'pos4', name: 'Растяжка паха стоя', sets: '2 × 30 сек (на ногу)', setCount: 2, weight: '—', rest: '—', restSec: 0, afterRestSec: 0 }
             ],
-            cooldown: {
-                id: 'cool1',
-                name: 'Заминка: дорожка 10 мин',
-                sets: '5.5 км/ч или с небольшим уклоном',
-                setCount: 0,
-                weight: '10 мин',
-                restSec: 600
-            }
+            cooldown: [
+                { id: 'cool1', name: 'Заминка: дорожка 10 мин', sets: '5.5 км/ч или с небольшим уклоном', setCount: 0, weight: '10 мин', rest: '—', restSec: 0, afterRestSec: 0 }
+            ]
+        };
+
+        const PROGRAM_SECTION_LABELS = {
+            A: 'Тренировка А',
+            B: 'Тренировка Б',
+            warmup: 'Разминка',
+            abs: 'Пресс (Б)',
+            posture: 'Осанка',
+            cooldown: 'Заминка'
         };
 
         const WORKOUT_LABELS = {
@@ -1416,6 +1719,36 @@
             B: 'Тренировка Б',
             weight: 'Замер веса'
         };
+
+        function cloneProgram(src) {
+            return JSON.parse(JSON.stringify(src));
+        }
+
+        function formatSecLabel(sec) {
+            const s = Math.max(0, Number(sec) || 0);
+            if (!s) return '—';
+            if (s % 60 === 0) return `${s / 60} мин`;
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return mins > 0 ? `${mins} мин ${rem} сек` : `${rem} сек`;
+        }
+
+        function loadProgramFromStorage() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('workout_program_config'));
+                if (!raw || typeof raw !== 'object') return cloneProgram(DEFAULT_PROGRAM);
+                const merged = {};
+                Object.keys(DEFAULT_PROGRAM).forEach(sec => {
+                    merged[sec] = Array.isArray(raw[sec]) ? raw[sec] : cloneProgram(DEFAULT_PROGRAM[sec]);
+                });
+                return merged;
+            } catch (e) {
+                return cloneProgram(DEFAULT_PROGRAM);
+            }
+        }
+
+        let programData = loadProgramFromStorage();
+        let currentProgramSection = localStorage.getItem('workout_program_active_sec') || 'A';
 
         let currentTab = localStorage.getItem('workout_active_tab') || 'A';
         let savedWeights = JSON.parse(localStorage.getItem('workout_weights')) || {};
@@ -1434,14 +1767,24 @@
             owner: '',
             repo: '',
             path: 'workout-data.json',
+            programPath: 'workout-program.json',
             branch: 'main',
             token: ''
         };
+        if (!ghConfig.programPath) ghConfig.programPath = 'workout-program.json';
 
         let remoteFileSha = null;
+        let remoteProgramSha = null;
         let activeChartPointIndex = null;
         let editingHistoryId = null;
         let editModalRecovery = false;
+
+        let modalProgSection = 'A';
+        let modalProgExId = null;
+
+        function saveProgramLocal() {
+            localStorage.setItem('workout_program_config', JSON.stringify(programData));
+        }
 
         function sanitizeNumericInput(raw) {
             if (raw === null || raw === undefined) return '';
@@ -1741,8 +2084,15 @@
             };
         }
 
-        async function fetchGitHubFile() {
-            const encodedPath = ghConfig.path.split('/').map(encodeURIComponent).join('/');
+        function buildProgramPayload() {
+            return {
+                updatedAt: new Date().toISOString(),
+                program: programData
+            };
+        }
+
+        async function fetchGitHubFileByPath(filePath) {
+            const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
             const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(ghConfig.branch || 'main')}`;
             return fetch(url, {
                 headers: {
@@ -1753,75 +2103,135 @@
             });
         }
 
+        async function putGitHubFileByPath(filePath, jsonString, commitMessage, knownSha) {
+            let sha = knownSha;
+            const checkRes = await fetchGitHubFileByPath(filePath);
+            if (checkRes.ok) {
+                const currentFile = await checkRes.json();
+                sha = currentFile.sha;
+            } else if (checkRes.status === 404) {
+                sha = null;
+            }
+
+            const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+            const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}`;
+            const body = {
+                message: commitMessage,
+                content: utf8ToBase64(jsonString),
+                branch: ghConfig.branch || 'main'
+            };
+            if (sha) {
+                body.sha = sha;
+            }
+
+            const putRes = await fetch(url, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${ghConfig.token}`,
+                    'Accept': 'application/vnd.github+json',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(body)
+            });
+
+            if (!putRes.ok) {
+                const errData = await putRes.json().catch(() => ({}));
+                throw new Error(errData.message || `HTTP ${putRes.status}`);
+            }
+
+            const result = await putRes.json();
+            return result.content.sha;
+        }
+
         async function syncFromGitHub(showAlertOnMissing = false) {
             if (!isGhConfigured()) {
                 alert('Сначала заполни настройки GitHub в меню «⚙️ GitHub».');
                 return;
             }
-            setStatus('syncing', 'Загрузка JSON с GitHub...');
+            setStatus('syncing', 'Загрузка данных с GitHub...');
             try {
-                const res = await fetchGitHubFile();
+                const res = await fetchGitHubFileByPath(ghConfig.path);
                 if (res.status === 404) {
                     remoteFileSha = null;
-                    setStatus('ok', 'Файл ещё не создан на GitHub');
                     if (showAlertOnMissing) {
-                        alert('Файл по этому пути пока не найден. Нажми «💾 на GitHub», чтобы создать его.');
+                        alert('Файл истории/данных по этому пути пока не найден. Нажми «💾 на GitHub», чтобы создать его.');
                     }
-                    return;
-                }
-                if (!res.ok) {
+                } else if (!res.ok) {
                     const errData = await res.json().catch(() => ({}));
                     throw new Error(errData.message || `HTTP ${res.status}`);
-                }
-                const data = await res.json();
-                remoteFileSha = data.sha;
-                const parsed = JSON.parse(base64ToUtf8(data.content));
+                } else {
+                    const data = await res.json();
+                    remoteFileSha = data.sha;
+                    const parsed = JSON.parse(base64ToUtf8(data.content));
 
-                if (parsed.weights && typeof parsed.weights === 'object') {
-                    savedWeights = parsed.weights;
-                    localStorage.setItem('workout_weights', JSON.stringify(savedWeights));
-                }
-                if (parsed.completed && typeof parsed.completed === 'object') {
-                    completedState = parsed.completed;
-                    localStorage.setItem('workout_completed', JSON.stringify(completedState));
-                }
-                if (parsed.setsProgress && typeof parsed.setsProgress === 'object') {
-                    setsProgress = parsed.setsProgress;
-                    localStorage.setItem('workout_sets_progress', JSON.stringify(setsProgress));
-                }
-                if (Array.isArray(parsed.history)) {
-                    workoutHistory = parsed.history;
-                    sortHistoryChronologicallyDesc();
-                    localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
-                }
-                if (typeof parsed.bodyweight === 'string') {
-                    currentBodyweight = parsed.bodyweight;
-                    localStorage.setItem('workout_bodyweight', currentBodyweight);
-                    document.getElementById('bodyweight-input').value = currentBodyweight;
-                }
-                if (typeof parsed.note === 'string') {
-                    currentNote = parsed.note;
-                    localStorage.setItem('workout_current_note', currentNote);
-                    document.getElementById('workout-note-input').value = currentNote;
-                }
-                if (typeof parsed.recoveryMode === 'boolean') {
-                    isRecoveryMode = parsed.recoveryMode;
-                    localStorage.setItem('workout_recovery_mode', String(isRecoveryMode));
-                    renderRecoveryButton();
+                    if (parsed.weights && typeof parsed.weights === 'object') {
+                        savedWeights = parsed.weights;
+                        localStorage.setItem('workout_weights', JSON.stringify(savedWeights));
+                    }
+                    if (parsed.completed && typeof parsed.completed === 'object') {
+                        completedState = parsed.completed;
+                        localStorage.setItem('workout_completed', JSON.stringify(completedState));
+                    }
+                    if (parsed.setsProgress && typeof parsed.setsProgress === 'object') {
+                        setsProgress = parsed.setsProgress;
+                        localStorage.setItem('workout_sets_progress', JSON.stringify(setsProgress));
+                    }
+                    if (Array.isArray(parsed.history)) {
+                        workoutHistory = parsed.history;
+                        sortHistoryChronologicallyDesc();
+                        localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
+                    }
+                    if (typeof parsed.bodyweight === 'string') {
+                        currentBodyweight = parsed.bodyweight;
+                        localStorage.setItem('workout_bodyweight', currentBodyweight);
+                        document.getElementById('bodyweight-input').value = currentBodyweight;
+                    }
+                    if (typeof parsed.note === 'string') {
+                        currentNote = parsed.note;
+                        localStorage.setItem('workout_current_note', currentNote);
+                        document.getElementById('workout-note-input').value = currentNote;
+                    }
+                    if (typeof parsed.recoveryMode === 'boolean') {
+                        isRecoveryMode = parsed.recoveryMode;
+                        localStorage.setItem('workout_recovery_mode', String(isRecoveryMode));
+                        renderRecoveryButton();
+                    }
+
+                    workoutElapsedAccumSec = typeof parsed.workoutElapsedAccumSec === 'number' && parsed.workoutElapsedAccumSec > 0
+                        ? Math.floor(parsed.workoutElapsedAccumSec)
+                        : 0;
+                    isWorkoutPaused = !!parsed.sessionPaused;
+                    workoutStartTime = (!isWorkoutPaused && typeof parsed.workoutStartTime === 'number' && parsed.workoutStartTime > 0)
+                        ? parsed.workoutStartTime
+                        : null;
+                    persistSessionState();
+
+                    if (parsed.activeTab === 'A' || parsed.activeTab === 'B' || parsed.activeTab === 'history' || parsed.activeTab === 'program') {
+                        currentTab = parsed.activeTab;
+                        localStorage.setItem('workout_active_tab', currentTab);
+                    }
                 }
 
-                workoutElapsedAccumSec = typeof parsed.workoutElapsedAccumSec === 'number' && parsed.workoutElapsedAccumSec > 0
-                    ? Math.floor(parsed.workoutElapsedAccumSec)
-                    : 0;
-                isWorkoutPaused = !!parsed.sessionPaused;
-                workoutStartTime = (!isWorkoutPaused && typeof parsed.workoutStartTime === 'number' && parsed.workoutStartTime > 0)
-                    ? parsed.workoutStartTime
-                    : null;
-                persistSessionState();
-
-                if (parsed.activeTab === 'A' || parsed.activeTab === 'B' || parsed.activeTab === 'history') {
-                    currentTab = parsed.activeTab;
-                    localStorage.setItem('workout_active_tab', currentTab);
+                if (ghConfig.programPath) {
+                    const progRes = await fetchGitHubFileByPath(ghConfig.programPath);
+                    if (progRes.ok) {
+                        const progJson = await progRes.json();
+                        remoteProgramSha = progJson.sha;
+                        const progParsed = JSON.parse(base64ToUtf8(progJson.content));
+                        const srcProg = (progParsed && progParsed.program && typeof progParsed.program === 'object')
+                            ? progParsed.program
+                            : progParsed;
+                        if (srcProg && typeof srcProg === 'object') {
+                            Object.keys(DEFAULT_PROGRAM).forEach(sec => {
+                                if (Array.isArray(srcProg[sec])) {
+                                    programData[sec] = srcProg[sec];
+                                }
+                            });
+                            saveProgramLocal();
+                        }
+                    } else if (progRes.status === 404) {
+                        remoteProgramSha = null;
+                    }
                 }
 
                 updateSessionTimerUI();
@@ -1837,49 +2247,38 @@
                 alert('Сначала заполни настройки GitHub в меню «⚙️ GitHub».');
                 return;
             }
-            setStatus('syncing', 'Перезапись JSON на GitHub...');
+            setStatus('syncing', 'Сохранение JSON на GitHub...');
             try {
-                const checkRes = await fetchGitHubFile();
-                if (checkRes.ok) {
-                    const currentFile = await checkRes.json();
-                    remoteFileSha = currentFile.sha;
-                } else if (checkRes.status === 404) {
-                    remoteFileSha = null;
-                }
-
-                const encodedPath = ghConfig.path.split('/').map(encodeURIComponent).join('/');
-                const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}`;
-                const jsonString = JSON.stringify(buildPayload(), null, 2);
-
-                const body = {
-                    message: `Update workout data (${new Date().toLocaleString('ru-RU')})`,
-                    content: utf8ToBase64(jsonString),
-                    branch: ghConfig.branch || 'main'
-                };
-                if (remoteFileSha) {
-                    body.sha = remoteFileSha;
-                }
-
-                const putRes = await fetch(url, {
-                    method: 'PUT',
-                    headers: {
-                        'Authorization': `Bearer ${ghConfig.token}`,
-                        'Accept': 'application/vnd.github+json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(body)
-                });
-
-                if (!putRes.ok) {
-                    const errData = await putRes.json().catch(() => ({}));
-                    throw new Error(errData.message || `HTTP ${putRes.status}`);
-                }
-
-                const result = await putRes.json();
-                remoteFileSha = result.content.sha;
-                setStatus('ok', 'JSON перезаписан на GitHub');
+                remoteFileSha = await putGitHubFileByPath(
+                    ghConfig.path,
+                    JSON.stringify(buildPayload(), null, 2),
+                    `Update workout data (${new Date().toLocaleString('ru-RU')})`,
+                    remoteFileSha
+                );
+                setStatus('ok', 'JSON истории сохранён на GitHub');
             } catch (e) {
                 setStatus('err', 'Ошибка сохранения: ' + e.message);
+            }
+        }
+
+        async function pushProgramToGitHub() {
+            if (!isGhConfigured()) {
+                alert('Сначала заполни настройки GitHub в меню «⚙️ GitHub».');
+                return;
+            }
+            const progPath = (ghConfig.programPath || 'workout-program.json').trim();
+            setStatus('syncing', 'Сохранение программы на GitHub...');
+            try {
+                remoteProgramSha = await putGitHubFileByPath(
+                    progPath,
+                    JSON.stringify(buildProgramPayload(), null, 2),
+                    `Update workout program (${new Date().toLocaleString('ru-RU')})`,
+                    remoteProgramSha
+                );
+                setStatus('ok', 'Программа сохранена на GitHub');
+                alert(`База программы сохранена в ${progPath}.`);
+            } catch (e) {
+                setStatus('err', 'Ошибка сохранения программы: ' + e.message);
             }
         }
 
@@ -1887,6 +2286,7 @@
             document.getElementById('gh-owner').value = ghConfig.owner || '';
             document.getElementById('gh-repo').value = ghConfig.repo || '';
             document.getElementById('gh-path').value = ghConfig.path || 'workout-data.json';
+            document.getElementById('gh-program-path').value = ghConfig.programPath || 'workout-program.json';
             document.getElementById('gh-branch').value = ghConfig.branch || 'main';
             document.getElementById('gh-token').value = ghConfig.token || '';
             document.getElementById('settings-modal').classList.add('open');
@@ -1901,11 +2301,13 @@
                 owner: document.getElementById('gh-owner').value.trim(),
                 repo: document.getElementById('gh-repo').value.trim(),
                 path: document.getElementById('gh-path').value.trim() || 'workout-data.json',
+                programPath: document.getElementById('gh-program-path').value.trim() || 'workout-program.json',
                 branch: document.getElementById('gh-branch').value.trim() || 'main',
                 token: document.getElementById('gh-token').value.trim()
             };
             localStorage.setItem('workout_gh_config', JSON.stringify(ghConfig));
             remoteFileSha = null;
+            remoteProgramSha = null;
             closeSettings();
             if (isGhConfigured()) {
                 setStatus('ok', 'GitHub настроен');
@@ -1918,13 +2320,16 @@
             document.getElementById('tab-A').classList.toggle('active', currentTab === 'A');
             document.getElementById('tab-B').classList.toggle('active', currentTab === 'B');
             document.getElementById('tab-history').classList.toggle('active', currentTab === 'history');
+            document.getElementById('tab-program').classList.toggle('active', currentTab === 'program');
 
-            const isHistory = currentTab === 'history';
-            document.getElementById('workout-view').style.display = isHistory ? 'none' : 'block';
-            document.getElementById('history-view').style.display = isHistory ? 'block' : 'none';
+            document.getElementById('workout-view').style.display = (currentTab === 'A' || currentTab === 'B') ? 'block' : 'none';
+            document.getElementById('history-view').style.display = currentTab === 'history' ? 'block' : 'none';
+            document.getElementById('program-view').style.display = currentTab === 'program' ? 'block' : 'none';
 
-            if (isHistory) {
+            if (currentTab === 'history') {
                 renderHistory();
+            } else if (currentTab === 'program') {
+                renderProgramTab();
             } else {
                 updateSessionTimerUI();
                 renderWorkout();
@@ -1957,31 +2362,62 @@
 
         function getWorkoutItems(tabName) {
             const items = [
-                DEFAULT_DATA.warmup,
-                ...DEFAULT_DATA[tabName]
+                ...(programData.warmup || []),
+                ...(programData[tabName] || [])
             ];
             if (tabName === 'B') {
-                items.push(...DEFAULT_DATA.abs);
+                items.push(...(programData.abs || []));
             }
-            items.push(...DEFAULT_DATA.posture, DEFAULT_DATA.cooldown);
+            items.push(...(programData.posture || []), ...(programData.cooldown || []));
             return items;
         }
 
         function findExerciseById(id) {
-            const all = [
-                DEFAULT_DATA.warmup,
-                ...DEFAULT_DATA.A,
-                ...DEFAULT_DATA.B,
-                ...DEFAULT_DATA.abs,
-                ...DEFAULT_DATA.posture,
-                DEFAULT_DATA.cooldown
-            ];
+            const all = Object.values(programData).flat();
             return all.find(item => item.id === id) || null;
         }
 
         function isMainWorkoutExercise(id) {
-            return DEFAULT_DATA.A.some(item => item.id === id) ||
-                   DEFAULT_DATA.B.some(item => item.id === id);
+            return (programData.A || []).some(item => item.id === id) ||
+                   (programData.B || []).some(item => item.id === id);
+        }
+
+        function adjustExerciseSetsCount(exId, delta, sourceTab = null) {
+            const ex = findExerciseById(exId);
+            if (!ex) return;
+
+            const currentCount = Number(ex.setCount) || 0;
+            if (currentCount <= 0 && delta < 0) return;
+
+            const minCount = currentCount > 0 ? 1 : 0;
+            const nextCount = Math.min(12, Math.max(minCount, currentCount + delta));
+            if (nextCount === currentCount) return;
+
+            ex.setCount = nextCount;
+            saveProgramLocal();
+
+            const tabsToSync = sourceTab ? [sourceTab] : ['A', 'B'];
+            tabsToSync.forEach(t => {
+                const key = `${t}_${exId}`;
+                if (nextCount === 0) {
+                    delete setsProgress[key];
+                    completedState[key] = false;
+                } else {
+                    const prevArr = Array.isArray(setsProgress[key]) ? setsProgress[key].slice(0, nextCount) : [];
+                    while (prevArr.length < nextCount) prevArr.push(false);
+                    setsProgress[key] = prevArr;
+                    completedState[key] = prevArr.every(Boolean);
+                }
+            });
+
+            localStorage.setItem('workout_sets_progress', JSON.stringify(setsProgress));
+            localStorage.setItem('workout_completed', JSON.stringify(completedState));
+
+            if (currentTab === 'program') {
+                renderProgramTab();
+            } else if (currentTab === 'A' || currentTab === 'B') {
+                renderWorkout();
+            }
         }
 
         function toggleSetDot(exId, dotIndex) {
@@ -2009,7 +2445,10 @@
             if (nextState) {
                 const isFinalSet = dotIndex === ex.setCount - 1;
                 if (isMainWorkoutExercise(exId) && isFinalSet) {
-                    startTimer(180, `Переход к следующему упражнению (${ex.name} завершено)`);
+                    const afterSec = (typeof ex.afterRestSec === 'number' && ex.afterRestSec >= 0) ? ex.afterRestSec : 180;
+                    if (afterSec > 0) {
+                        startTimer(afterSec, `Переход к следующему упражнению (${ex.name} завершено)`);
+                    }
                 } else {
                     const restSec = (ex.restSec && ex.restSec > 0) ? ex.restSec : 60;
                     startTimer(restSec, `Отдых после подхода ${dotIndex + 1} (${ex.name})`);
@@ -2126,6 +2565,235 @@
             renderWorkout();
             const modeText = wasRecovery ? ' (восстановительная)' : '';
             alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}).\nВремя тренировки: ${durationText}.\nНе забудь нажать «💾 на GitHub», чтобы обновить JSON.`);
+        }
+
+        /* Program Editor Logic */
+        function selectProgramSection(sec) {
+            if (!programData[sec]) return;
+            currentProgramSection = sec;
+            localStorage.setItem('workout_program_active_sec', sec);
+            renderProgramTab();
+        }
+
+        function moveProgramExercise(sec, index, dir) {
+            const list = programData[sec];
+            if (!Array.isArray(list)) return;
+            const target = index + dir;
+            if (target < 0 || target >= list.length) return;
+            const temp = list[index];
+            list[index] = list[target];
+            list[target] = temp;
+            saveProgramLocal();
+            renderProgramTab();
+        }
+
+        function deleteProgramExercise(sec, exId) {
+            const list = programData[sec];
+            if (!Array.isArray(list)) return;
+            if (list.length <= 1 && (sec === 'A' || sec === 'B')) {
+                alert('В тренировке должно оставаться хотя бы одно упражнение.');
+                return;
+            }
+            if (!confirm('Удалить это упражнение из программы?')) return;
+            programData[sec] = list.filter(x => x.id !== exId);
+            saveProgramLocal();
+            renderProgramTab();
+        }
+
+        function resetProgramToDefault() {
+            if (!confirm('Вернуть всю программу упражнений к исходным значениям?')) return;
+            programData = cloneProgram(DEFAULT_PROGRAM);
+            saveProgramLocal();
+            renderProgramTab();
+        }
+
+        function updateProgramModalFields() {
+            const mode = document.getElementById('prog-ex-mode').value;
+            const wType = document.getElementById('prog-ex-weight-type').value;
+
+            const isSets = mode === 'sets';
+            document.getElementById('prog-setcount-field').style.display = isSets ? 'block' : 'none';
+            document.getElementById('prog-rest-sets-field').style.display = isSets ? 'block' : 'none';
+            document.getElementById('prog-rest-after-field').style.display = isSets ? 'block' : 'none';
+
+            document.getElementById('prog-numeric-weight-fields').style.display = wType === 'numeric' ? 'block' : 'none';
+            document.getElementById('prog-static-weight-field').style.display = wType === 'static' ? 'block' : 'none';
+        }
+
+        function openProgramExModal(sec, exId = null) {
+            modalProgSection = sec;
+            modalProgExId = exId;
+
+            const existing = exId ? (programData[sec] || []).find(x => x.id === exId) : null;
+            document.getElementById('prog-modal-title').textContent = existing
+                ? `Редактировать · ${PROGRAM_SECTION_LABELS[sec]}`
+                : `Новое упражнение · ${PROGRAM_SECTION_LABELS[sec]}`;
+
+            if (existing) {
+                const hasSets = (Number(existing.setCount) || 0) > 0;
+                const isNumWeight = typeof existing.defaultKg === 'number';
+
+                document.getElementById('prog-ex-name').value = existing.name || '';
+                document.getElementById('prog-ex-mode').value = hasSets ? 'sets' : 'none';
+                document.getElementById('prog-ex-setcount').value = hasSets ? existing.setCount : 3;
+                document.getElementById('prog-ex-reps').value = existing.sets || '';
+                document.getElementById('prog-ex-weight-type').value = isNumWeight ? 'numeric' : 'static';
+                document.getElementById('prog-ex-kg').value = isNumWeight ? String(existing.defaultKg) : '';
+                document.getElementById('prog-ex-dual').checked = !!existing.dual;
+                document.getElementById('prog-ex-static').value = existing.weight || '—';
+                document.getElementById('prog-ex-rest-sec').value = existing.restSec || 0;
+                document.getElementById('prog-ex-after-sec').value = typeof existing.afterRestSec === 'number' ? existing.afterRestSec : 180;
+            } else {
+                document.getElementById('prog-ex-name').value = '';
+                document.getElementById('prog-ex-mode').value = 'sets';
+                document.getElementById('prog-ex-setcount').value = 3;
+                document.getElementById('prog-ex-reps').value = '3 × 10–12';
+                document.getElementById('prog-ex-weight-type').value = 'numeric';
+                document.getElementById('prog-ex-kg').value = '10';
+                document.getElementById('prog-ex-dual').checked = false;
+                document.getElementById('prog-ex-static').value = 'Свой вес';
+                document.getElementById('prog-ex-rest-sec').value = 120;
+                document.getElementById('prog-ex-after-sec').value = 180;
+            }
+
+            updateProgramModalFields();
+            document.getElementById('edit-program-ex-modal').classList.add('open');
+        }
+
+        function closeProgramExModal() {
+            modalProgExId = null;
+            document.getElementById('edit-program-ex-modal').classList.remove('open');
+        }
+
+        function saveProgramExModal() {
+            const name = document.getElementById('prog-ex-name').value.trim();
+            if (!name) {
+                alert('Введи название упражнения.');
+                return;
+            }
+
+            const mode = document.getElementById('prog-ex-mode').value;
+            const setCount = mode === 'sets'
+                ? Math.min(12, Math.max(1, parseInt(document.getElementById('prog-ex-setcount').value, 10) || 3))
+                : 0;
+            const reps = document.getElementById('prog-ex-reps').value.trim() || (setCount ? `${setCount} × 10` : '—');
+            const wType = document.getElementById('prog-ex-weight-type').value;
+
+            const restSec = mode === 'sets'
+                ? Math.max(0, parseInt(document.getElementById('prog-ex-rest-sec').value, 10) || 0)
+                : 0;
+            const afterRestSec = mode === 'sets'
+                ? Math.max(0, parseInt(document.getElementById('prog-ex-after-sec').value, 10) || 0)
+                : 0;
+
+            const item = {
+                id: modalProgExId || `${modalProgSection}_${Date.now()}`,
+                name: name,
+                sets: reps,
+                setCount: setCount,
+                rest: restSec > 0 ? formatSecLabel(restSec) : '—',
+                restSec: restSec,
+                afterRestSec: afterRestSec
+            };
+
+            if (wType === 'numeric') {
+                const rawKg = cleanLiveNumericField(document.getElementById('prog-ex-kg').value).replace(/\.$/, '');
+                const numKg = rawKg !== '' ? parseFloat(rawKg) : 0;
+                const dual = document.getElementById('prog-ex-dual').checked;
+                item.defaultKg = Number.isFinite(numKg) ? numKg : 0;
+                item.dual = dual;
+                item.weight = `${dual ? '2 × ' : ''}${item.defaultKg} кг`;
+            } else {
+                const staticText = document.getElementById('prog-ex-static').value.trim() || '—';
+                item.weight = staticText;
+                item.dual = false;
+            }
+
+            if (!Array.isArray(programData[modalProgSection])) {
+                programData[modalProgSection] = [];
+            }
+
+            if (modalProgExId) {
+                const idx = programData[modalProgSection].findIndex(x => x.id === modalProgExId);
+                if (idx !== -1) {
+                    programData[modalProgSection][idx] = item;
+                }
+            } else {
+                programData[modalProgSection].push(item);
+            }
+
+            saveProgramLocal();
+            closeProgramExModal();
+            renderProgramTab();
+        }
+
+        function renderProgramTab() {
+            const container = document.getElementById('program-content');
+            const secKeys = Object.keys(PROGRAM_SECTION_LABELS);
+            const activeSec = programData[currentProgramSection] ? currentProgramSection : 'A';
+            const list = programData[activeSec] || [];
+
+            const secTabsHtml = secKeys.map(k => `
+                <button type="button"
+                        class="prog-sec-btn ${k === activeSec ? 'active' : ''}"
+                        onclick="selectProgramSection('${k}')">${escapeHtml(PROGRAM_SECTION_LABELS[k])}</button>
+            `).join('');
+
+            const cardsHtml = list.length ? list.map((ex, idx) => {
+                const hasSets = (Number(ex.setCount) || 0) > 0;
+                const restBetweenText = hasSets ? formatSecLabel(ex.restSec) : '—';
+                const restAfterText = hasSets ? formatSecLabel(ex.afterRestSec !== undefined ? ex.afterRestSec : 180) : '—';
+                const weightLabel = typeof ex.defaultKg === 'number'
+                    ? `${ex.dual ? '2 × ' : ''}${ex.defaultKg} кг (база)`
+                    : (ex.weight || '—');
+
+                const quickSetsHtml = hasSets ? `
+                    <div class="program-sets-quick">
+                        <span>Подходов: <strong>${ex.setCount}</strong> (восст. / усил.)</span>
+                        <div class="set-step-group">
+                            <button type="button" class="set-step-btn" onclick="adjustExerciseSetsCount('${ex.id}', -1)" ${ex.setCount <= 1 ? 'disabled' : ''} title="Убрать подход">−</button>
+                            <button type="button" class="set-step-btn" onclick="adjustExerciseSetsCount('${ex.id}', 1)" ${ex.setCount >= 12 ? 'disabled' : ''} title="Добавить подход">+</button>
+                        </div>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="program-card">
+                        <div class="program-card-top">
+                            <div>
+                                <div class="program-ex-title">${escapeHtml(ex.name)}</div>
+                                <div class="program-ex-tags">
+                                    <span class="prog-tag">${escapeHtml(ex.sets || '—')}</span>
+                                    <span class="prog-tag">Вес: ${escapeHtml(weightLabel)}</span>
+                                    ${hasSets ? `<span class="prog-tag">Между подх.: ${escapeHtml(restBetweenText)}</span>` : ''}
+                                    ${hasSets ? `<span class="prog-tag">После упр.: ${escapeHtml(restAfterText)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="program-card-controls">
+                                <button type="button" class="prog-icon-btn" onclick="moveProgramExercise('${activeSec}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Выше">↑</button>
+                                <button type="button" class="prog-icon-btn" onclick="moveProgramExercise('${activeSec}', ${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} title="Ниже">↓</button>
+                                <button type="button" class="prog-icon-btn" onclick="openProgramExModal('${activeSec}', '${ex.id}')" title="Редактировать">✏️</button>
+                                <button type="button" class="prog-icon-btn del" onclick="deleteProgramExercise('${activeSec}', '${ex.id}')" title="Удалить">🗑</button>
+                            </div>
+                        </div>
+                        ${quickSetsHtml}
+                    </div>
+                `;
+            }).join('') : `<div class="history-empty">В этом блоке пока нет упражнений.</div>`;
+
+            container.innerHTML = `
+                <div class="program-section-tabs">${secTabsHtml}</div>
+                <div class="program-toolbar">
+                    <button type="button" class="btn-add-ex" onclick="openProgramExModal('${activeSec}')">+ Добавить упражнение</button>
+                    <div class="program-toolbar-actions">
+                        <button type="button" class="btn-prog-gh" onclick="pushProgramToGitHub()">💾 Программу на GitHub</button>
+                    </div>
+                </div>
+                <div>${cardsHtml}</div>
+                <div class="program-footer-reset">
+                    <button type="button" class="btn-hard-reset" onclick="resetProgramToDefault()">Вернуть программу к исходному шаблону</button>
+                </div>
+            `;
         }
 
         function openAddWeightModal() {
@@ -2295,7 +2963,7 @@
 
             if (idx === null || idx === undefined || !pts[idx]) {
                 activeChartPointIndex = null;
-                pillEl.innerHTML = '<span>Нажми или наведи на точку · тяни график влево для прошлых замеров</span>';
+                pillEl.innerHTML = '<span>Нажми или наведи на точку</span>';
             } else {
                 activeChartPointIndex = idx;
                 const p = pts[idx];
@@ -2359,7 +3027,6 @@
             const height = 152;
             const usablePlotWidth = viewportWidth - padLeft - padRight;
 
-            // Шаг между точками так, чтобы на экране помещались последние 10 замеров
             const stepPx = visibleWindowCount > 1
                 ? usablePlotWidth / (visibleWindowCount - 1)
                 : usablePlotWidth;
@@ -2433,7 +3100,6 @@
                     ${minMaxBarHtml}
                     <div class="chart-tooltip-bar" id="chart-active-point">
                         <span class="chart-point-pill">📅 ${escapeHtml(initialPoint.fullLabel)} · ${initialPoint.num} кг</span>
-                        ${isScrollable ? '<span>← тяни влево для прошлых замеров</span>' : ''}
                     </div>
                     <div class="chart-scroll-wrap" id="weight-chart-scroll">
                         <svg class="chart-svg"
@@ -2608,7 +3274,8 @@
             completedState[key] = nextChecked;
             localStorage.setItem('workout_completed', JSON.stringify(completedState));
 
-            if (id === DEFAULT_DATA.warmup.id) {
+            const firstWarmupId = (programData.warmup && programData.warmup[0]) ? programData.warmup[0].id : 'warm1';
+            if (id === firstWarmupId) {
                 if (nextChecked) {
                     if (!hasActiveSession()) {
                         workoutElapsedAccumSec = 0;
@@ -2638,7 +3305,7 @@
         function commitNumericWeight(id, inputEl) {
             const ex = findExerciseById(id);
             const cleaned = cleanLiveNumericField(inputEl.value).replace(/\.$/, '');
-            const finalVal = cleaned !== '' ? cleaned : String(ex ? ex.defaultKg : '');
+            const finalVal = cleaned !== '' ? cleaned : String(ex && typeof ex.defaultKg === 'number' ? ex.defaultKg : '');
             inputEl.value = finalVal;
             savedWeights[id] = finalVal;
             localStorage.setItem('workout_weights', JSON.stringify(savedWeights));
@@ -2688,7 +3355,16 @@
                             title="Подход ${i + 1}">${i + 1}</button>
                 `);
             }
-            return `<div class="sets-dots">${dots.join('')}</div>`;
+
+            return `
+                <div class="sets-row">
+                    <div class="sets-dots">${dots.join('')}</div>
+                    <div class="set-step-group" title="Изменить число подходов">
+                        <button type="button" class="set-step-btn" onclick="adjustExerciseSetsCount('${ex.id}', -1, '${currentTab}')" ${ex.setCount <= 1 ? 'disabled' : ''} title="Убрать подход">−</button>
+                        <button type="button" class="set-step-btn" onclick="adjustExerciseSetsCount('${ex.id}', 1, '${currentTab}')" ${ex.setCount >= 12 ? 'disabled' : ''} title="Добавить подход">+</button>
+                    </div>
+                </div>
+            `;
         }
 
         function renderWeightControl(ex) {
@@ -2736,9 +3412,9 @@
                         <span class="checkmark"></span>
                     </label>
                     <div class="ex-info">
-                        <div class="ex-name">${ex.name}</div>
+                        <div class="ex-name">${escapeHtml(ex.name)}</div>
                         <div class="ex-meta">
-                            <span>${ex.sets}</span>
+                            <span>${escapeHtml(ex.sets)}</span>
                             ${restHtml}
                         </div>
                         ${renderSetDots(ex)}
@@ -2751,7 +3427,7 @@
         function renderWorkout() {
             if (currentTab !== 'A' && currentTab !== 'B') return;
             const container = document.getElementById('workout-content');
-            const mainExercises = DEFAULT_DATA[currentTab];
+            const mainExercises = programData[currentTab] || [];
             const allItems = getWorkoutItems(currentTab);
 
             const total = allItems.length;
@@ -2762,18 +3438,44 @@
             document.getElementById('progress-text').textContent = `${done} / ${total} (${percent}%)`;
             document.getElementById('progress-fill').style.width = `${percent}%`;
 
-            const absSectionHtml = currentTab === 'B'
+            const absSectionHtml = (currentTab === 'B' && (programData.abs || []).length)
                 ? `
                     <div class="section-title">Блок на пресс</div>
                     <div class="exercise-list">
-                        ${DEFAULT_DATA.abs.map(createExerciseCard).join('')}
+                        ${(programData.abs || []).map(createExerciseCard).join('')}
+                    </div>
+                `
+                : '';
+
+            const warmupHtml = (programData.warmup || []).length
+                ? `
+                    <div class="section-title">Разминка</div>
+                    <div class="exercise-list">
+                        ${(programData.warmup || []).map(createExerciseCard).join('')}
+                    </div>
+                `
+                : '';
+
+            const postureHtml = (programData.posture || []).length
+                ? `
+                    <div class="section-title">Блок на осанку</div>
+                    <div class="exercise-list">
+                        ${(programData.posture || []).map(createExerciseCard).join('')}
+                    </div>
+                `
+                : '';
+
+            const cooldownHtml = (programData.cooldown || []).length
+                ? `
+                    <div class="section-title">Завершение</div>
+                    <div class="exercise-list">
+                        ${(programData.cooldown || []).map(createExerciseCard).join('')}
                     </div>
                 `
                 : '';
 
             container.innerHTML = `
-                <div class="section-title">Разминка</div>
-                ${createExerciseCard(DEFAULT_DATA.warmup)}
+                ${warmupHtml}
 
                 <div class="section-title">${WORKOUT_LABELS[currentTab]}</div>
                 <div class="exercise-list">
@@ -2781,14 +3483,8 @@
                 </div>
 
                 ${absSectionHtml}
-
-                <div class="section-title">Блок на осанку</div>
-                <div class="exercise-list">
-                    ${DEFAULT_DATA.posture.map(createExerciseCard).join('')}
-                </div>
-
-                <div class="section-title">Завершение</div>
-                ${createExerciseCard(DEFAULT_DATA.cooldown)}
+                ${postureHtml}
+                ${cooldownHtml}
             `;
         }
 
