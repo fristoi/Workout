@@ -145,6 +145,7 @@
             visibility: visible;
         }
 
+        /* Tabs */
         .tabs {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -174,6 +175,7 @@
             color: #fff;
         }
 
+        /* Progress & Workout Stopwatch */
         .progress-container {
             margin-bottom: 20px;
         }
@@ -263,6 +265,7 @@
             color: #fde68a;
         }
 
+        /* Sections */
         .section-title {
             font-size: 1.05rem;
             font-weight: 600;
@@ -277,6 +280,7 @@
             margin-top: 4px;
         }
 
+        /* Exercise Cards */
         .exercise-list {
             display: flex;
             flex-direction: column;
@@ -304,6 +308,7 @@
             color: var(--text-muted);
         }
 
+        /* Custom Checkbox */
         .checkbox-wrapper {
             position: relative;
             width: 26px;
@@ -355,6 +360,7 @@
             display: block;
         }
 
+        /* Exercise Info */
         .ex-info {
             flex-grow: 1;
             min-width: 0;
@@ -376,6 +382,7 @@
             align-items: center;
         }
 
+        /* Set Dots & Quick +/- Controls */
         .sets-row {
             display: flex;
             align-items: center;
@@ -470,6 +477,7 @@
             color: white;
         }
 
+        /* Numeric Weight Control */
         .weight-box {
             display: flex;
             flex-direction: column;
@@ -537,6 +545,7 @@
             user-select: none;
         }
 
+        /* Finish Workout Box */
         .finish-box {
             margin-top: 24px;
             background: var(--card-bg);
@@ -659,6 +668,7 @@
             opacity: 0.92;
         }
 
+        /* Program Tab */
         .program-section-tabs {
             display: flex;
             gap: 6px;
@@ -817,6 +827,7 @@
             text-align: center;
         }
 
+        /* History Toolbar & Chart */
         .history-toolbar {
             display: flex;
             justify-content: space-between;
@@ -1148,6 +1159,7 @@
             color: var(--danger);
         }
 
+        /* Floating Rest Timer */
         .timer-bar {
             position: fixed;
             bottom: 16px;
@@ -1236,6 +1248,7 @@
             background: var(--danger);
         }
 
+        /* Modal */
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -1474,6 +1487,7 @@
         <div id="program-content"></div>
     </div>
 
+    <!-- Таймер отдыха -->
     <div class="timer-bar" id="timer-bar">
         <div>
             <div class="timer-label" id="timer-label">Таймер отдыха</div>
@@ -1488,6 +1502,7 @@
         </div>
     </div>
 
+    <!-- Модалка добавления замера веса по календарю -->
     <div class="modal-backdrop" id="add-weight-modal">
         <div class="modal">
             <h2>Добавить замер веса</h2>
@@ -1516,6 +1531,7 @@
         </div>
     </div>
 
+    <!-- Модалка редактирования записи в истории -->
     <div class="modal-backdrop" id="edit-history-modal">
         <div class="modal">
             <h2>Редактировать запись</h2>
@@ -1547,6 +1563,7 @@
         </div>
     </div>
 
+    <!-- Модалка добавления/редактирования упражнения в программе -->
     <div class="modal-backdrop" id="edit-program-ex-modal">
         <div class="modal">
             <h2 id="prog-modal-title">Упражнение</h2>
@@ -1618,12 +1635,13 @@
         </div>
     </div>
 
+    <!-- Модалка настроек GitHub -->
     <div class="modal-backdrop" id="settings-modal">
         <div class="modal">
             <h2>Настройки GitHub (JSON)</h2>
             <div class="field">
                 <label>Владелец (username или организация)</label>
-                <input type="text" id="gh-owner" placeholder="например: fristoi">
+                <input type="text" id="gh-owner" placeholder="например: ivanov">
             </div>
             <div class="field">
                 <label>Репозиторий</label>
@@ -1642,7 +1660,7 @@
                 <input type="text" id="gh-branch" placeholder="main">
             </div>
             <div class="field">
-                <label>Общий GitHub Token (hub_gh_token)</label>
+                <label>Personal Access Token (хранится только в этом браузере)</label>
                 <input type="password" id="gh-token" placeholder="github_pat_... или ghp_...">
             </div>
             <div class="modal-actions">
@@ -1653,8 +1671,6 @@
     </div>
 
     <script>
-        const SHARED_TOKEN_KEY = 'hub_gh_token';
-
         const DEFAULT_PROGRAM = {
             warmup: [
                 { id: 'warm1', name: 'Разминка (суставная / лёгкая активность)', sets: '5–10 мин', setCount: 0, weight: '—', rest: '—', restSec: 0, afterRestSec: 0 }
@@ -1704,20 +1720,6 @@
             weight: 'Замер веса'
         };
 
-        function getSharedToken() {
-            try {
-                return (localStorage.getItem(SHARED_TOKEN_KEY) || '').trim();
-            } catch (e) {
-                return '';
-            }
-        }
-
-        function setSharedToken(token) {
-            try {
-                if (token) localStorage.setItem(SHARED_TOKEN_KEY, token);
-            } catch (e) {}
-        }
-
         function cloneProgram(src) {
             return JSON.parse(JSON.stringify(src));
         }
@@ -1762,15 +1764,14 @@
 
         let workoutHistory = JSON.parse(localStorage.getItem('workout_history')) || [];
         let ghConfig = JSON.parse(localStorage.getItem('workout_gh_config')) || {
-            owner: 'fristoi',
-            repo: 'workout',
+            owner: '',
+            repo: '',
             path: 'workout-data.json',
             programPath: 'workout-program.json',
             branch: 'main',
             token: ''
         };
         if (!ghConfig.programPath) ghConfig.programPath = 'workout-program.json';
-        if (!ghConfig.token) ghConfig.token = getSharedToken();
 
         let remoteFileSha = null;
         let remoteProgramSha = null;
@@ -1780,10 +1781,6 @@
 
         let modalProgSection = 'A';
         let modalProgExId = null;
-
-        function effectiveToken() {
-            return (ghConfig.token || '').trim() || getSharedToken();
-        }
 
         function saveProgramLocal() {
             localStorage.setItem('workout_program_config', JSON.stringify(programData));
@@ -1823,6 +1820,11 @@
                 return `${prefix}${numStr} кг`;
             }
             return savedWeights[ex.id] !== undefined ? savedWeights[ex.id] : ex.weight;
+        }
+
+        function updateSetsFormatOnCountChange(setsText, nextCount) {
+            if (!setsText || nextCount < 1) return setsText;
+            return String(setsText).replace(/^\d+(\s*[×x*]\s*)/i, `${nextCount}$1`);
         }
 
         function formatDuration(totalSeconds) {
@@ -2050,7 +2052,7 @@
         });
 
         function isGhConfigured() {
-            return !!(ghConfig.owner && ghConfig.repo && ghConfig.path && effectiveToken());
+            return !!(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
         }
 
         function utf8ToBase64(str) {
@@ -2095,12 +2097,11 @@
         }
 
         async function fetchGitHubFileByPath(filePath) {
-            const token = effectiveToken();
             const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
             const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(ghConfig.branch || 'main')}`;
             return fetch(url, {
                 headers: {
-                    'Authorization': `Bearer ${token}`,
+                    'Authorization': `Bearer ${ghConfig.token}`,
                     'Accept': 'application/vnd.github+json'
                 },
                 cache: 'no-store'
@@ -2108,7 +2109,6 @@
         }
 
         async function putGitHubFileByPath(filePath, jsonString, commitMessage, knownSha) {
-            const token = effectiveToken();
             let sha = knownSha;
             const checkRes = await fetchGitHubFileByPath(filePath);
             if (checkRes.ok) {
@@ -2132,7 +2132,7 @@
             const putRes = await fetch(url, {
                 method: 'PUT',
                 headers: {
-                    'Authorization': `Bearer ${token}`,
+                    'Authorization': `Bearer ${ghConfig.token}`,
                     'Accept': 'application/vnd.github+json',
                     'Content-Type': 'application/json'
                 },
@@ -2243,7 +2243,7 @@
                 applyTabUI();
                 setStatus('ok', 'Загружено с GitHub');
             } catch (e) {
-                setStatus('err', 'Ошибка загрузки (остались локальные данные): ' + e.message);
+                setStatus('err', 'Ошибка загрузки: ' + e.message);
             }
         }
 
@@ -2260,8 +2260,6 @@
                     `Update workout data (${new Date().toLocaleString('ru-RU')})`,
                     remoteFileSha
                 );
-                const tok = effectiveToken();
-                if (tok) setSharedToken(tok);
                 setStatus('ok', 'JSON истории сохранён на GitHub');
             } catch (e) {
                 setStatus('err', 'Ошибка сохранения: ' + e.message);
@@ -2282,8 +2280,6 @@
                     `Update workout program (${new Date().toLocaleString('ru-RU')})`,
                     remoteProgramSha
                 );
-                const tok = effectiveToken();
-                if (tok) setSharedToken(tok);
                 setStatus('ok', 'Программа сохранена на GitHub');
                 alert(`База программы сохранена в ${progPath}.`);
             } catch (e) {
@@ -2292,12 +2288,12 @@
         }
 
         function openSettings() {
-            document.getElementById('gh-owner').value = ghConfig.owner || 'fristoi';
-            document.getElementById('gh-repo').value = ghConfig.repo || 'workout';
+            document.getElementById('gh-owner').value = ghConfig.owner || '';
+            document.getElementById('gh-repo').value = ghConfig.repo || '';
             document.getElementById('gh-path').value = ghConfig.path || 'workout-data.json';
             document.getElementById('gh-program-path').value = ghConfig.programPath || 'workout-program.json';
             document.getElementById('gh-branch').value = ghConfig.branch || 'main';
-            document.getElementById('gh-token').value = effectiveToken();
+            document.getElementById('gh-token').value = ghConfig.token || '';
             document.getElementById('settings-modal').classList.add('open');
         }
 
@@ -2306,16 +2302,14 @@
         }
 
         function saveSettings() {
-            const token = document.getElementById('gh-token').value.trim();
             ghConfig = {
-                owner: document.getElementById('gh-owner').value.trim() || 'fristoi',
-                repo: document.getElementById('gh-repo').value.trim() || 'workout',
+                owner: document.getElementById('gh-owner').value.trim(),
+                repo: document.getElementById('gh-repo').value.trim(),
                 path: document.getElementById('gh-path').value.trim() || 'workout-data.json',
                 programPath: document.getElementById('gh-program-path').value.trim() || 'workout-program.json',
                 branch: document.getElementById('gh-branch').value.trim() || 'main',
-                token
+                token: document.getElementById('gh-token').value.trim()
             };
-            if (token) setSharedToken(token);
             localStorage.setItem('workout_gh_config', JSON.stringify(ghConfig));
             remoteFileSha = null;
             remoteProgramSha = null;
@@ -2405,6 +2399,9 @@
             if (nextCount === currentCount) return;
 
             ex.setCount = nextCount;
+            if (nextCount > 0 && typeof ex.sets === 'string') {
+                ex.sets = updateSetsFormatOnCountChange(ex.sets, nextCount);
+            }
             saveProgramLocal();
 
             const tabsToSync = sourceTab ? [sourceTab] : ['A', 'B'];
@@ -2505,6 +2502,7 @@
                 return {
                     id: ex.id,
                     name: ex.name,
+                    sets: ex.sets || '',
                     weight: weightText,
                     weightNum: Number.isFinite(weightNum) ? weightNum : null,
                     dual: !!ex.dual,
@@ -2578,6 +2576,7 @@
             alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}).\nВремя тренировки: ${durationText}.\nНе забудь нажать «💾 на GitHub», чтобы обновить JSON.`);
         }
 
+        /* Program Editor Logic */
         function selectProgramSection(sec) {
             if (!programData[sec]) return;
             currentProgramSection = sec;
@@ -3498,6 +3497,7 @@
             `;
         }
 
+        // --- Timer Logic ---
         let timerInterval = null;
         let timeLeft = 0;
 
@@ -3575,6 +3575,7 @@
             } catch (e) {}
         }
 
+        // Init
         sortHistoryChronologicallyDesc();
         document.getElementById('bodyweight-input').value = currentBodyweight;
         document.getElementById('workout-note-input').value = currentNote;
