@@ -2295,7 +2295,7 @@
 
             if (idx === null || idx === undefined || !pts[idx]) {
                 activeChartPointIndex = null;
-                pillEl.innerHTML = '<span>Нажми или наведи на точку · тяни график влево для прошлых месяцев</span>';
+                pillEl.innerHTML = '<span>Нажми или наведи на точку · тяни график влево для прошлых замеров</span>';
             } else {
                 activeChartPointIndex = idx;
                 const p = pts[idx];
@@ -2307,7 +2307,7 @@
             });
         }
 
-        function scrollWeightChartToLatestMonth() {
+        function scrollWeightChartToLatestWindow() {
             const wrap = document.getElementById('weight-chart-scroll');
             if (!wrap) return;
             const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
@@ -2350,16 +2350,7 @@
                 `;
             }
 
-            // Вычисляем окно за последний месяц от самого свежего замера
-            const latestTs = pointsChronological[pointsChronological.length - 1].ts || Date.now();
-            const oneMonthMs = 30 * 24 * 60 * 60 * 1000;
-            const monthCutoffTs = latestTs - oneMonthMs;
-
-            let recentCount = pointsChronological.filter(p => (p.ts || 0) >= monthCutoffTs).length;
-            if (recentCount < 2) {
-                recentCount = Math.min(pointsChronological.length, 4);
-            }
-
+            const visibleWindowCount = Math.min(10, pointsChronological.length);
             const viewportWidth = 520;
             const padLeft = 38;
             const padRight = 22;
@@ -2368,10 +2359,9 @@
             const height = 152;
             const usablePlotWidth = viewportWidth - padLeft - padRight;
 
-            // Шаг между точками подбираем так, чтобы замеры за последний месяц занимали ширину экрана,
-            // а более ранние месяцы уходили левее в прокрутку
-            const stepPx = recentCount > 1
-                ? Math.max(52, usablePlotWidth / (recentCount - 1))
+            // Шаг между точками так, чтобы на экране помещались последние 10 замеров
+            const stepPx = visibleWindowCount > 1
+                ? usablePlotWidth / (visibleWindowCount - 1)
                 : usablePlotWidth;
 
             const totalPlotWidth = Math.max(usablePlotWidth, (pointsChronological.length - 1) * stepPx);
@@ -2395,7 +2385,7 @@
             });
 
             const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-            const isScrollable = width > viewportWidth + 2;
+            const isScrollable = pointsChronological.length > 10;
 
             const circlesHtml = coords.map((c, i) => {
                 const isSelected = activeChartPointIndex === i;
@@ -2419,7 +2409,7 @@
                 `;
             }).join('');
 
-            const dateLabelsHtml = coords.map((c, i) => {
+            const dateLabelsHtml = coords.map((c) => {
                 return `
                     <text x="${c.x.toFixed(1)}"
                           y="${height - 5}"
@@ -2492,7 +2482,6 @@
                     weightPointsDesc.push({
                         index: i,
                         num,
-                        ts: getEntryTimestamp(entry),
                         date: entry.date,
                         label: shortLabel,
                         fullLabel: fullLabel
@@ -2610,7 +2599,7 @@
             }).join('');
 
             container.innerHTML = toolbarHtml + chartHtml + `<div class="history-list">` + cardsHtml + `</div>`;
-            requestAnimationFrame(scrollWeightChartToLatestMonth);
+            requestAnimationFrame(scrollWeightChartToLatestWindow);
         }
 
         function toggleComplete(id) {
