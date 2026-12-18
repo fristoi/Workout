@@ -211,6 +211,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             font-size: 0.82rem;
             color: var(--text-muted);
         }
@@ -221,10 +222,46 @@
             color: #d1fae5;
         }
 
+        .session-timer-bar.paused {
+            border-color: rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.08);
+            color: #fde68a;
+        }
+
+        .session-timer-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
         .session-timer-value {
             font-weight: 700;
             font-variant-numeric: tabular-nums;
             color: var(--text-main);
+        }
+
+        .btn-pause-session {
+            background: #2a2a2a;
+            border: 1px solid #3f3f46;
+            color: var(--text-main);
+            padding: 4px 9px;
+            border-radius: 7px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .btn-pause-session:hover {
+            border-color: var(--text-muted);
+        }
+
+        .btn-pause-session.is-paused {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: var(--warning);
+            color: #fde68a;
         }
 
         /* Sections */
@@ -893,8 +930,29 @@
             color: var(--text-main);
         }
 
-        .btn-del-history {
+        .history-card-actions {
             margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .btn-edit-history {
+            background: transparent;
+            border: none;
+            color: #93c5fd;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .btn-edit-history:hover {
+            color: #bfdbfe;
+        }
+
+        .btn-del-history {
             background: transparent;
             border: none;
             color: #6b7280;
@@ -1028,6 +1086,12 @@
             margin-bottom: 12px;
         }
 
+        .modal-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
         .field {
             margin-bottom: 12px;
         }
@@ -1039,7 +1103,8 @@
             margin-bottom: 4px;
         }
 
-        .field input {
+        .field input,
+        .field textarea {
             width: 100%;
             background: #141414;
             border: 1px solid var(--border-color);
@@ -1049,9 +1114,38 @@
             font-size: 0.9rem;
         }
 
-        .field input:focus {
+        .field textarea {
+            min-height: 80px;
+            resize: vertical;
+            line-height: 1.35;
+        }
+
+        .field input:focus,
+        .field textarea:focus {
             outline: none;
             border-color: var(--accent);
+        }
+
+        .edit-mode-toggle {
+            width: 100%;
+            background: #151515;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .edit-mode-toggle.active {
+            background: var(--recovery-bg);
+            border-color: var(--recovery);
+            color: #e9d5ff;
         }
 
         .modal-actions {
@@ -1130,7 +1224,10 @@
             </div>
             <div class="session-timer-bar" id="session-timer-bar">
                 <span id="session-timer-label">⏱ Время тренировки: отметь разминку для старта</span>
-                <span class="session-timer-value" id="session-timer-value">00:00</span>
+                <div class="session-timer-right">
+                    <span class="session-timer-value" id="session-timer-value">00:00</span>
+                    <button type="button" class="btn-pause-session" id="btn-pause-session" onclick="toggleSessionPause()" style="display: none;">⏸ Пауза</button>
+                </div>
             </div>
         </div>
 
@@ -1180,6 +1277,38 @@
         <div class="timer-controls">
             <button class="timer-btn" onclick="addTime(30)">+30с</button>
             <button class="timer-btn stop" onclick="stopTimer()">Стоп</button>
+        </div>
+    </div>
+
+    <!-- Модалка редактирования записи в истории -->
+    <div class="modal-backdrop" id="edit-history-modal">
+        <div class="modal">
+            <h2>Редактировать запись</h2>
+            <div class="modal-subtitle" id="edit-history-meta"></div>
+
+            <div class="field">
+                <label for="edit-bw-input">Твой вес (кг)</label>
+                <input type="text" inputmode="decimal" id="edit-bw-input"
+                       placeholder="например: 64.5" oninput="this.value = cleanLiveNumericField(this.value)">
+            </div>
+
+            <div class="field" id="edit-recovery-wrap">
+                <label>Тип тренировки</label>
+                <button type="button" class="edit-mode-toggle" id="edit-recovery-btn" onclick="toggleEditModalRecovery()">
+                    <span>🪫 Восстановительная тренировка</span>
+                    <span class="recovery-state-pill" id="edit-recovery-pill">Обычная</span>
+                </button>
+            </div>
+
+            <div class="field">
+                <label for="edit-note-input">Примечание / заметка</label>
+                <textarea id="edit-note-input" placeholder="Допиши или исправь заметку..."></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeEditHistoryModal()">Отмена</button>
+                <button class="btn-primary" onclick="saveEditedHistoryEntry()">Сохранить</button>
+            </div>
         </div>
     </div>
 
@@ -1273,7 +1402,12 @@
         let currentBodyweight = localStorage.getItem('workout_bodyweight') || '';
         let currentNote = localStorage.getItem('workout_current_note') || '';
         let isRecoveryMode = localStorage.getItem('workout_recovery_mode') === 'true';
+
+        // Поддержка активного секундомера + паузы
         let workoutStartTime = Number(localStorage.getItem('workout_start_time')) || null;
+        let workoutElapsedAccumSec = Number(localStorage.getItem('workout_elapsed_accum_sec')) || 0;
+        let isWorkoutPaused = localStorage.getItem('workout_session_paused') === 'true';
+
         let workoutHistory = JSON.parse(localStorage.getItem('workout_history')) || [];
         let ghConfig = JSON.parse(localStorage.getItem('workout_gh_config')) || {
             owner: '',
@@ -1285,6 +1419,8 @@
 
         let remoteFileSha = null;
         let activeChartPointIndex = null;
+        let editingHistoryId = null;
+        let editModalRecovery = false;
 
         function sanitizeNumericInput(raw) {
             if (raw === null || raw === undefined) return '';
@@ -1347,6 +1483,58 @@
                 return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
             }
             return `${String(mins).padStart(2, '0')}:${String(remSec).padStart(2, '0')}`;
+        }
+
+        function getActiveSessionSeconds() {
+            let total = Math.max(0, Math.floor(Number(workoutElapsedAccumSec) || 0));
+            if (workoutStartTime && !isWorkoutPaused) {
+                total += Math.max(0, Math.floor((Date.now() - workoutStartTime) / 1000));
+            }
+            return total;
+        }
+
+        function hasActiveSession() {
+            return !!(workoutStartTime || workoutElapsedAccumSec > 0 || isWorkoutPaused);
+        }
+
+        function persistSessionState() {
+            if (workoutStartTime) {
+                localStorage.setItem('workout_start_time', String(workoutStartTime));
+            } else {
+                localStorage.removeItem('workout_start_time');
+            }
+            if (workoutElapsedAccumSec > 0) {
+                localStorage.setItem('workout_elapsed_accum_sec', String(workoutElapsedAccumSec));
+            } else {
+                localStorage.removeItem('workout_elapsed_accum_sec');
+            }
+            localStorage.setItem('workout_session_paused', String(!!isWorkoutPaused));
+        }
+
+        function clearSessionState() {
+            workoutStartTime = null;
+            workoutElapsedAccumSec = 0;
+            isWorkoutPaused = false;
+            persistSessionState();
+        }
+
+        function toggleSessionPause() {
+            if (!hasActiveSession()) return;
+
+            if (!isWorkoutPaused) {
+                if (workoutStartTime) {
+                    const addSec = Math.max(0, Math.floor((Date.now() - workoutStartTime) / 1000));
+                    workoutElapsedAccumSec += addSec;
+                    workoutStartTime = null;
+                }
+                isWorkoutPaused = true;
+            } else {
+                isWorkoutPaused = false;
+                workoutStartTime = Date.now();
+            }
+
+            persistSessionState();
+            updateSessionTimerUI();
         }
 
         function getTodayIsoDate() {
@@ -1424,15 +1612,29 @@
             const bar = document.getElementById('session-timer-bar');
             const label = document.getElementById('session-timer-label');
             const valEl = document.getElementById('session-timer-value');
-            if (!bar || !label || !valEl) return;
+            const pauseBtn = document.getElementById('btn-pause-session');
+            if (!bar || !label || !valEl || !pauseBtn) return;
 
-            if (workoutStartTime) {
-                const elapsedSec = Math.max(0, Math.floor((Date.now() - workoutStartTime) / 1000));
-                bar.classList.add('running');
-                label.textContent = '⏱ Время тренировки (с разминки)';
+            bar.classList.remove('running', 'paused');
+            pauseBtn.classList.remove('is-paused');
+
+            if (hasActiveSession()) {
+                const elapsedSec = getActiveSessionSeconds();
                 valEl.textContent = formatStopwatch(elapsedSec);
+                pauseBtn.style.display = 'inline-block';
+
+                if (isWorkoutPaused) {
+                    bar.classList.add('paused');
+                    label.textContent = '⏸ Тренировка на паузе';
+                    pauseBtn.textContent = '▶️ Продолжить';
+                    pauseBtn.classList.add('is-paused');
+                } else {
+                    bar.classList.add('running');
+                    label.textContent = '⏱ Время тренировки (с разминки)';
+                    pauseBtn.textContent = '⏸ Пауза';
+                }
             } else {
-                bar.classList.remove('running');
+                pauseBtn.style.display = 'none';
                 label.textContent = '⏱ Время тренировки: отметь разминку для старта';
                 valEl.textContent = '00:00';
             }
@@ -1509,6 +1711,8 @@
                 note: currentNote,
                 recoveryMode: isRecoveryMode,
                 workoutStartTime: workoutStartTime,
+                workoutElapsedAccumSec: workoutElapsedAccumSec,
+                sessionPaused: isWorkoutPaused,
                 weights: savedWeights,
                 completed: completedState,
                 setsProgress: setsProgress,
@@ -1584,13 +1788,16 @@
                     localStorage.setItem('workout_recovery_mode', String(isRecoveryMode));
                     renderRecoveryButton();
                 }
-                if (typeof parsed.workoutStartTime === 'number' && parsed.workoutStartTime > 0) {
-                    workoutStartTime = parsed.workoutStartTime;
-                    localStorage.setItem('workout_start_time', String(workoutStartTime));
-                } else if (parsed.workoutStartTime === null) {
-                    workoutStartTime = null;
-                    localStorage.removeItem('workout_start_time');
-                }
+
+                workoutElapsedAccumSec = typeof parsed.workoutElapsedAccumSec === 'number' && parsed.workoutElapsedAccumSec > 0
+                    ? Math.floor(parsed.workoutElapsedAccumSec)
+                    : 0;
+                isWorkoutPaused = !!parsed.sessionPaused;
+                workoutStartTime = (!isWorkoutPaused && typeof parsed.workoutStartTime === 'number' && parsed.workoutStartTime > 0)
+                    ? parsed.workoutStartTime
+                    : null;
+                persistSessionState();
+
                 if (parsed.activeTab === 'A' || parsed.activeTab === 'B' || parsed.activeTab === 'history') {
                     currentTab = parsed.activeTab;
                     localStorage.setItem('workout_active_tab', currentTab);
@@ -1811,9 +2018,7 @@
             const noteValue = noteInput.value.trim();
             const wasRecovery = isRecoveryMode;
 
-            const elapsedSec = workoutStartTime
-                ? Math.max(0, Math.floor((Date.now() - workoutStartTime) / 1000))
-                : 0;
+            const elapsedSec = getActiveSessionSeconds();
             const durationText = formatDuration(elapsedSec);
 
             updateBodyweight(bwValue);
@@ -1880,8 +2085,7 @@
             localStorage.setItem('workout_recovery_mode', 'false');
             renderRecoveryButton();
 
-            workoutStartTime = null;
-            localStorage.removeItem('workout_start_time');
+            clearSessionState();
             updateSessionTimerUI();
 
             const prefix = `${currentTab}_`;
@@ -1941,6 +2145,92 @@
             activeChartPointIndex = null;
             localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
 
+            renderHistory();
+        }
+
+        function renderEditModalRecoveryUI() {
+            const btn = document.getElementById('edit-recovery-btn');
+            const pill = document.getElementById('edit-recovery-pill');
+            if (!btn || !pill) return;
+            btn.classList.toggle('active', editModalRecovery);
+            pill.textContent = editModalRecovery ? 'Включена' : 'Обычная';
+        }
+
+        function toggleEditModalRecovery() {
+            editModalRecovery = !editModalRecovery;
+            renderEditModalRecoveryUI();
+        }
+
+        function openEditHistoryModal(id) {
+            const entry = workoutHistory.find(item => item.id === id);
+            if (!entry) return;
+
+            editingHistoryId = id;
+            const isWeightOnly = entry.entryKind === 'weight_only' || entry.workoutType === 'weight';
+            const titleText = isWeightOnly
+                ? '⚖️ Замер веса'
+                : (WORKOUT_LABELS[entry.workoutType] || `Тренировка ${entry.workoutType}`);
+            const whenText = entry.time ? `${entry.date} в ${entry.time}` : entry.date;
+
+            document.getElementById('edit-history-meta').textContent = `${titleText} · ${whenText}`;
+            document.getElementById('edit-bw-input').value = entry.bodyweight || '';
+            document.getElementById('edit-note-input').value = entry.note || '';
+
+            const recWrap = document.getElementById('edit-recovery-wrap');
+            if (isWeightOnly) {
+                recWrap.style.display = 'none';
+                editModalRecovery = false;
+            } else {
+                recWrap.style.display = 'block';
+                editModalRecovery = !!entry.isRecovery;
+                renderEditModalRecoveryUI();
+            }
+
+            document.getElementById('edit-history-modal').classList.add('open');
+        }
+
+        function closeEditHistoryModal() {
+            editingHistoryId = null;
+            document.getElementById('edit-history-modal').classList.remove('open');
+        }
+
+        function saveEditedHistoryEntry() {
+            if (editingHistoryId === null) return;
+            const idx = workoutHistory.findIndex(item => item.id === editingHistoryId);
+            if (idx === -1) {
+                closeEditHistoryModal();
+                return;
+            }
+
+            const entry = workoutHistory[idx];
+            const isWeightOnly = entry.entryKind === 'weight_only' || entry.workoutType === 'weight';
+
+            const rawBw = document.getElementById('edit-bw-input').value;
+            const cleanedBw = cleanLiveNumericField(rawBw).replace(/\.$/, '');
+            const parsedBw = parseNumericWeight(cleanedBw);
+
+            if (isWeightOnly && (parsedBw === null || parsedBw <= 0)) {
+                alert('Укажи корректный вес в килограммах (например: 64.2).');
+                return;
+            }
+
+            const updatedEntry = {
+                ...entry,
+                bodyweight: cleanedBw !== '' ? cleanedBw : null,
+                note: document.getElementById('edit-note-input').value.trim()
+            };
+
+            if (!isWeightOnly) {
+                updatedEntry.isRecovery = editModalRecovery;
+                updatedEntry.modeLabel = editModalRecovery ? 'Восстановительная' : 'Обычная';
+            }
+
+            workoutHistory[idx] = updatedEntry;
+            sortHistoryChronologicallyDesc();
+            activeChartPointIndex = null;
+            localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
+
+            closeEditHistoryModal();
             renderHistory();
         }
 
@@ -2187,6 +2477,13 @@
                     ? `<div class="history-note">${escapeHtml(entry.note)}</div>`
                     : '';
 
+                const actionsHtml = `
+                    <div class="history-card-actions">
+                        <button class="btn-edit-history" onclick="openEditHistoryModal(${entry.id})">✏️ Редактировать</button>
+                        <button class="btn-del-history" onclick="deleteHistoryEntry(${entry.id})">Удалить запись</button>
+                    </div>
+                `;
+
                 const isWeightOnly = entry.entryKind === 'weight_only' || entry.workoutType === 'weight';
 
                 if (isWeightOnly) {
@@ -2203,7 +2500,7 @@
                                 ${bwBlock}
                             </div>
                             ${noteHtml}
-                            <button class="btn-del-history" onclick="deleteHistoryEntry(${entry.id})">Удалить запись</button>
+                            ${actionsHtml}
                         </div>
                     `;
                 }
@@ -2246,7 +2543,7 @@
                         </div>
                         ${noteHtml}
                         <div class="history-exercises">${rowsHtml}</div>
-                        <button class="btn-del-history" onclick="deleteHistoryEntry(${entry.id})">Удалить запись</button>
+                        ${actionsHtml}
                     </div>
                 `;
             }).join('');
@@ -2262,13 +2559,14 @@
 
             if (id === DEFAULT_DATA.warmup.id) {
                 if (nextChecked) {
-                    if (!workoutStartTime) {
+                    if (!hasActiveSession()) {
+                        workoutElapsedAccumSec = 0;
+                        isWorkoutPaused = false;
                         workoutStartTime = Date.now();
-                        localStorage.setItem('workout_start_time', String(workoutStartTime));
+                        persistSessionState();
                     }
                 } else {
-                    workoutStartTime = null;
-                    localStorage.removeItem('workout_start_time');
+                    clearSessionState();
                 }
                 updateSessionTimerUI();
             }
@@ -2311,8 +2609,7 @@
             localStorage.setItem('workout_completed', JSON.stringify(completedState));
             localStorage.setItem('workout_sets_progress', JSON.stringify(setsProgress));
 
-            workoutStartTime = null;
-            localStorage.removeItem('workout_start_time');
+            clearSessionState();
             updateSessionTimerUI();
             renderWorkout();
         }
