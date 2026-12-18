@@ -625,86 +625,38 @@
             opacity: 0.92;
         }
 
-        /* Manual Weight Log Card in History */
-        .manual-weight-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px 14px;
-            margin-bottom: 14px;
-        }
-
-        .manual-weight-header {
+        /* History Toolbar & Chart */
+        .history-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            gap: 8px;
+            margin-bottom: 12px;
         }
 
-        .manual-weight-title {
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .manual-weight-sub {
-            font-size: 0.74rem;
+        .history-toolbar-hint {
+            font-size: 0.78rem;
             color: var(--text-muted);
         }
 
-        .manual-weight-grid {
-            display: grid;
-            grid-template-columns: 1fr 110px auto;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .manual-input {
-            background: #141414;
+        .btn-open-weight-modal {
+            background: var(--card-bg);
             border: 1px solid var(--border-color);
             color: var(--text-main);
-            padding: 8px 10px;
+            padding: 7px 11px;
             border-radius: 8px;
-            font-size: 0.86rem;
-            width: 100%;
-            color-scheme: dark;
-        }
-
-        .manual-input:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-
-        .manual-note-row {
-            margin-top: 8px;
-        }
-
-        .btn-add-weight {
-            background: var(--accent);
-            border: none;
-            color: #fff;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
+            transition: border-color 0.2s, background 0.2s;
         }
 
-        .btn-add-weight:hover {
-            opacity: 0.92;
+        .btn-open-weight-modal:hover {
+            border-color: var(--accent);
+            background: #242424;
         }
 
-        @media (max-width: 420px) {
-            .manual-weight-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .btn-add-weight {
-                grid-column: 1 / -1;
-            }
-        }
-
-        /* History & Chart */
         .chart-card {
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -716,7 +668,7 @@
         .chart-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
+            align-items: flex-start;
             gap: 8px;
             margin-bottom: 6px;
             flex-wrap: wrap;
@@ -727,6 +679,24 @@
             font-weight: 700;
         }
 
+        .chart-minmax-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .chart-mm-pill {
+            background: #151515;
+            border: 1px solid var(--border-color);
+            padding: 3px 8px;
+            border-radius: 7px;
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+
         .chart-stat {
             font-size: 0.8rem;
             color: var(--text-muted);
@@ -734,12 +704,13 @@
 
         .chart-tooltip-bar {
             min-height: 24px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 8px;
         }
 
@@ -756,9 +727,30 @@
             font-weight: 600;
         }
 
+        .chart-scroll-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #3f3f46 #151515;
+        }
+
+        .chart-scroll-wrap::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .chart-scroll-wrap::-webkit-scrollbar-track {
+            background: #151515;
+            border-radius: 4px;
+        }
+
+        .chart-scroll-wrap::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 4px;
+        }
+
         .chart-svg {
-            width: 100%;
-            height: 148px;
+            height: 152px;
             display: block;
             overflow: visible;
         }
@@ -1112,10 +1104,11 @@
             padding: 8px 10px;
             border-radius: 8px;
             font-size: 0.9rem;
+            color-scheme: dark;
         }
 
         .field textarea {
-            min-height: 80px;
+            min-height: 76px;
             resize: vertical;
             line-height: 1.35;
         }
@@ -1280,6 +1273,35 @@
         </div>
     </div>
 
+    <!-- Модалка добавления замера веса по календарю -->
+    <div class="modal-backdrop" id="add-weight-modal">
+        <div class="modal">
+            <h2>Добавить замер веса</h2>
+            <div class="modal-subtitle">Для переноса прошлых записей или отдельного замера</div>
+
+            <div class="field">
+                <label for="manual-weight-date">Дата</label>
+                <input type="date" id="manual-weight-date">
+            </div>
+
+            <div class="field">
+                <label for="manual-weight-value">Вес (кг)</label>
+                <input type="text" inputmode="decimal" id="manual-weight-value"
+                       placeholder="например: 64.2" oninput="this.value = cleanLiveNumericField(this.value)">
+            </div>
+
+            <div class="field">
+                <label for="manual-weight-note">Заметка (необязательно)</label>
+                <textarea id="manual-weight-note" placeholder="например: утром натощак"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeAddWeightModal()">Отмена</button>
+                <button class="btn-primary" onclick="addPastWeightEntry()">+ Внести</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Модалка редактирования записи в истории -->
     <div class="modal-backdrop" id="edit-history-modal">
         <div class="modal">
@@ -1403,7 +1425,6 @@
         let currentNote = localStorage.getItem('workout_current_note') || '';
         let isRecoveryMode = localStorage.getItem('workout_recovery_mode') === 'true';
 
-        // Поддержка активного секундомера + паузы
         let workoutStartTime = Number(localStorage.getItem('workout_start_time')) || null;
         let workoutElapsedAccumSec = Number(localStorage.getItem('workout_elapsed_accum_sec')) || 0;
         let isWorkoutPaused = localStorage.getItem('workout_session_paused') === 'true';
@@ -2107,6 +2128,17 @@
             alert(`${WORKOUT_LABELS[currentTab]}${modeText} сохранена в историю (${dateStr}, ${timeStr}).\nВремя тренировки: ${durationText}.\nНе забудь нажать «💾 на GitHub», чтобы обновить JSON.`);
         }
 
+        function openAddWeightModal() {
+            document.getElementById('manual-weight-date').value = getTodayIsoDate();
+            document.getElementById('manual-weight-value').value = '';
+            document.getElementById('manual-weight-note').value = '';
+            document.getElementById('add-weight-modal').classList.add('open');
+        }
+
+        function closeAddWeightModal() {
+            document.getElementById('add-weight-modal').classList.remove('open');
+        }
+
         function addPastWeightEntry() {
             const dateInput = document.getElementById('manual-weight-date');
             const valInput = document.getElementById('manual-weight-value');
@@ -2145,6 +2177,7 @@
             activeChartPointIndex = null;
             localStorage.setItem('workout_history', JSON.stringify(workoutHistory));
 
+            closeAddWeightModal();
             renderHistory();
         }
 
@@ -2262,7 +2295,7 @@
 
             if (idx === null || idx === undefined || !pts[idx]) {
                 activeChartPointIndex = null;
-                pillEl.innerHTML = '<span>Наведи на точку или нажми на неё, чтобы увидеть дату</span>';
+                pillEl.innerHTML = '<span>Нажми или наведи на точку · тяни график влево для прошлых месяцев</span>';
             } else {
                 activeChartPointIndex = idx;
                 const p = pts[idx];
@@ -2274,8 +2307,31 @@
             });
         }
 
+        function scrollWeightChartToLatestMonth() {
+            const wrap = document.getElementById('weight-chart-scroll');
+            if (!wrap) return;
+            const maxScroll = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+            wrap.scrollLeft = maxScroll;
+        }
+
         function renderWeightChartSvg(pointsChronological) {
             window.__chartPointsCache = pointsChronological;
+
+            const vals = pointsChronological.map(p => p.num);
+            const overallMin = Math.min(...vals);
+            const overallMax = Math.max(...vals);
+
+            const first = pointsChronological[0].num;
+            const last = pointsChronological[pointsChronological.length - 1].num;
+            const diff = +(last - first).toFixed(1);
+            const diffText = diff > 0 ? `+${diff} кг с 1-го замера` : (diff < 0 ? `${diff} кг с 1-го замера` : `без изменений`);
+
+            const minMaxBarHtml = `
+                <div class="chart-minmax-row">
+                    <span class="chart-mm-pill">⬇️ Мин: ${overallMin.toFixed(1)} кг</span>
+                    <span class="chart-mm-pill">⬆️ Макс: ${overallMax.toFixed(1)} кг</span>
+                </div>
+            `;
 
             if (pointsChronological.length < 2) {
                 const only = pointsChronological[0];
@@ -2283,49 +2339,65 @@
                     <div class="chart-card">
                         <div class="chart-header">
                             <span class="chart-title">📈 Динамика веса</span>
-                            <span class="chart-stat">Последний замер: ${only.num} кг (${escapeHtml(only.fullLabel)})</span>
+                            <span class="chart-stat">${diffText}</span>
                         </div>
+                        ${minMaxBarHtml}
                         <div class="chart-tooltip-bar">
-                            <span>📅 ${escapeHtml(only.fullLabel)} · ${only.num} кг</span>
+                            <span class="chart-point-pill">📅 ${escapeHtml(only.fullLabel)} · ${only.num} кг</span>
                         </div>
-                        <div style="font-size:0.8rem;color:var(--text-muted);">Добавь ещё хотя бы один замер веса, чтобы появился график.</div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">Добавь ещё хотя бы один замер веса, чтобы появилась линия графика.</div>
                     </div>
                 `;
             }
 
-            const width = 520;
-            const height = 148;
-            const padLeft = 36;
-            const padRight = 18;
-            const padTop = 18;
-            const padBottom = 26;
+            // Вычисляем окно за последний месяц от самого свежего замера
+            const latestTs = pointsChronological[pointsChronological.length - 1].ts || Date.now();
+            const oneMonthMs = 30 * 24 * 60 * 60 * 1000;
+            const monthCutoffTs = latestTs - oneMonthMs;
 
-            const vals = pointsChronological.map(p => p.num);
-            let minVal = Math.min(...vals);
-            let maxVal = Math.max(...vals);
+            let recentCount = pointsChronological.filter(p => (p.ts || 0) >= monthCutoffTs).length;
+            if (recentCount < 2) {
+                recentCount = Math.min(pointsChronological.length, 4);
+            }
+
+            const viewportWidth = 520;
+            const padLeft = 38;
+            const padRight = 22;
+            const padTop = 20;
+            const padBottom = 26;
+            const height = 152;
+            const usablePlotWidth = viewportWidth - padLeft - padRight;
+
+            // Шаг между точками подбираем так, чтобы замеры за последний месяц занимали ширину экрана,
+            // а более ранние месяцы уходили левее в прокрутку
+            const stepPx = recentCount > 1
+                ? Math.max(52, usablePlotWidth / (recentCount - 1))
+                : usablePlotWidth;
+
+            const totalPlotWidth = Math.max(usablePlotWidth, (pointsChronological.length - 1) * stepPx);
+            const width = Math.ceil(padLeft + totalPlotWidth + padRight);
+
+            let minVal = overallMin;
+            let maxVal = overallMax;
             if (minVal === maxVal) {
                 minVal -= 1;
                 maxVal += 1;
             }
             const span = maxVal - minVal;
-
-            const plotW = width - padLeft - padRight;
             const plotH = height - padTop - padBottom;
 
             const coords = pointsChronological.map((p, idx) => {
-                const x = padLeft + (idx / (pointsChronological.length - 1)) * plotW;
+                const x = pointsChronological.length === 1
+                    ? padLeft + totalPlotWidth / 2
+                    : padLeft + idx * stepPx;
                 const y = padTop + (1 - (p.num - minVal) / span) * plotH;
                 return { x, y, num: p.num, label: p.label, fullLabel: p.fullLabel };
             });
 
             const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
-            const first = pointsChronological[0].num;
-            const last = pointsChronological[pointsChronological.length - 1].num;
-            const diff = +(last - first).toFixed(1);
-            const diffText = diff > 0 ? `+${diff} кг с 1-го замера` : (diff < 0 ? `${diff} кг с 1-го замера` : `без изменений`);
+            const isScrollable = width > viewportWidth + 2;
 
             const circlesHtml = coords.map((c, i) => {
-                const showWeightAbove = coords.length <= 7 || i === 0 || i === coords.length - 1 || i % 2 === 0;
                 const isSelected = activeChartPointIndex === i;
                 return `
                     <circle class="chart-point-hit ${isSelected ? 'active' : ''}"
@@ -2343,21 +2415,15 @@
                             onclick="setActiveChartPoint(${i})">
                         <title>${escapeHtml(c.fullLabel + ' — ' + c.num + ' кг')}</title>
                     </circle>
-                    ${showWeightAbove ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#e5e7eb" font-size="10" pointer-events="none">${c.num}</text>` : ''}
+                    <text x="${c.x.toFixed(1)}" y="${(c.y - 8).toFixed(1)}" text-anchor="middle" fill="#e5e7eb" font-size="10" pointer-events="none">${c.num}</text>
                 `;
             }).join('');
 
-            const maxAxisLabels = 6;
-            const step = coords.length > maxAxisLabels ? Math.ceil((coords.length - 1) / (maxAxisLabels - 1)) : 1;
             const dateLabelsHtml = coords.map((c, i) => {
-                const isLast = i === coords.length - 1;
-                const showDate = (i % step === 0) && (!isLast || coords.length <= maxAxisLabels || (coords.length - 1) % step === 0 || i === coords.length - 1);
-                if (!showDate) return '';
-                const anchor = i === 0 ? 'start' : (isLast ? 'end' : 'middle');
                 return `
                     <text x="${c.x.toFixed(1)}"
                           y="${height - 5}"
-                          text-anchor="${anchor}"
+                          text-anchor="middle"
                           fill="#9ca3af"
                           font-size="9.5"
                           pointer-events="none">${escapeHtml(c.label)}</text>
@@ -2374,39 +2440,33 @@
                         <span class="chart-title">📈 Динамика веса</span>
                         <span class="chart-stat">${diffText}</span>
                     </div>
+                    ${minMaxBarHtml}
                     <div class="chart-tooltip-bar" id="chart-active-point">
                         <span class="chart-point-pill">📅 ${escapeHtml(initialPoint.fullLabel)} · ${initialPoint.num} кг</span>
+                        ${isScrollable ? '<span>← тяни влево для прошлых замеров</span>' : ''}
                     </div>
-                    <svg class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
-                        <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="#2e2e2e" stroke-dasharray="3,3" />
-                        <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="#2e2e2e" stroke-dasharray="3,3" />
-                        <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" fill="#9ca3af" font-size="10">${maxVal.toFixed(1)}</text>
-                        <text x="${padLeft - 6}" y="${padTop + plotH + 3}" text-anchor="end" fill="#9ca3af" font-size="10">${minVal.toFixed(1)}</text>
-                        <polyline fill="none" stroke="#3b82f6" stroke-width="2.5" points="${polylinePoints}" />
-                        ${dateLabelsHtml}
-                        ${circlesHtml}
-                    </svg>
+                    <div class="chart-scroll-wrap" id="weight-chart-scroll">
+                        <svg class="chart-svg"
+                             style="width:${isScrollable ? width + 'px' : '100%'};min-width:${isScrollable ? width + 'px' : '100%'};"
+                             viewBox="0 0 ${width} ${height}">
+                            <line x1="${padLeft}" y1="${padTop}" x2="${width - padRight}" y2="${padTop}" stroke="#2e2e2e" stroke-dasharray="3,3" />
+                            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="#2e2e2e" stroke-dasharray="3,3" />
+                            <text x="${padLeft - 6}" y="${padTop + 4}" text-anchor="end" fill="#9ca3af" font-size="10">${maxVal.toFixed(1)}</text>
+                            <text x="${padLeft - 6}" y="${padTop + plotH + 3}" text-anchor="end" fill="#9ca3af" font-size="10">${minVal.toFixed(1)}</text>
+                            <polyline fill="none" stroke="#3b82f6" stroke-width="2.5" points="${polylinePoints}" />
+                            ${dateLabelsHtml}
+                            ${circlesHtml}
+                        </svg>
+                    </div>
                 </div>
             `;
         }
 
-        function renderManualWeightFormHtml() {
+        function renderHistoryToolbarHtml() {
             return `
-                <div class="manual-weight-card">
-                    <div class="manual-weight-header">
-                        <span class="manual-weight-title">⚖️ Добавить замер веса по календарю</span>
-                        <span class="manual-weight-sub">Для переноса прошлых записей</span>
-                    </div>
-                    <div class="manual-weight-grid">
-                        <input type="date" id="manual-weight-date" class="manual-input" value="${getTodayIsoDate()}">
-                        <input type="text" inputmode="decimal" id="manual-weight-value" class="manual-input"
-                               placeholder="Вес, кг" oninput="this.value = cleanLiveNumericField(this.value)">
-                        <button type="button" class="btn-add-weight" onclick="addPastWeightEntry()">+ Внести</button>
-                    </div>
-                    <div class="manual-note-row">
-                        <input type="text" id="manual-weight-note" class="manual-input"
-                               placeholder="Заметка (необязательно): например, утром натощак">
-                    </div>
+                <div class="history-toolbar">
+                    <span class="history-toolbar-hint">История тренировок и замеров</span>
+                    <button type="button" class="btn-open-weight-modal" onclick="openAddWeightModal()">⚖️ Замер веса</button>
                 </div>
             `;
         }
@@ -2415,10 +2475,10 @@
             const container = document.getElementById('history-content');
             sortHistoryChronologicallyDesc();
 
-            const manualFormHtml = renderManualWeightFormHtml();
+            const toolbarHtml = renderHistoryToolbarHtml();
 
             if (!workoutHistory.length) {
-                container.innerHTML = manualFormHtml + `<div class="history-empty">История пока пуста.<br>Внеси прошлый вес по календарю выше или заверши тренировку.</div>`;
+                container.innerHTML = toolbarHtml + `<div class="history-empty">История пока пуста.<br>Нажми «⚖️ Замер веса», чтобы внести вес по календарю, или заверши тренировку.</div>`;
                 return;
             }
 
@@ -2432,6 +2492,7 @@
                     weightPointsDesc.push({
                         index: i,
                         num,
+                        ts: getEntryTimestamp(entry),
                         date: entry.date,
                         label: shortLabel,
                         fullLabel: fullLabel
@@ -2548,7 +2609,8 @@
                 `;
             }).join('');
 
-            container.innerHTML = manualFormHtml + chartHtml + `<div class="history-list">` + cardsHtml + `</div>`;
+            container.innerHTML = toolbarHtml + chartHtml + `<div class="history-list">` + cardsHtml + `</div>`;
+            requestAnimationFrame(scrollWeightChartToLatestMonth);
         }
 
         function toggleComplete(id) {
