@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-18T09:28:18.280Z",
-  "activeTab": "A",
+  "updatedAt": "2026-12-18T10:58:50.317Z",
+  "activeTab": "history",
   "bodyweight": "69.55",
   "note": "",
   "recoveryMode": false,
   "workoutStartTime": null,
+  "workoutElapsedAccumSec": 0,
+  "sessionPaused": false,
   "weights": {
     "b3": "9 кг",
     "b4": "9",
@@ -20,15 +22,15 @@
     {
       "id": 1797586091340,
       "workoutType": "A",
-      "isRecovery": false,
-      "modeLabel": "Обычная",
+      "isRecovery": true,
+      "modeLabel": "Восстановительная",
       "isoDate": "2026-12-18",
       "date": "18.12.2026",
       "time": "17:28",
       "durationSec": 5343,
       "duration": "1 ч 29 мин 03 сек",
-      "bodyweight": "69.55",
-      "note": "",
+      "bodyweight": "69.40",
+      "note": "Проспал до обеда, и делал после завтрака",
       "doneCount": 10,
       "totalCount": 10,
       "exercises": [
@@ -133,6 +135,17 @@
           "doneSets": 0
         }
       ]
+    },
+    {
+      "id": 1797586129424,
+      "entryKind": "weight_only",
+      "workoutType": "weight",
+      "isoDate": "2026-12-18",
+      "date": "18.12.2026",
+      "time": null,
+      "bodyweight": "69.40",
+      "note": "без обеда",
+      "exercises": []
     },
     {
       "id": 1797418055639,
