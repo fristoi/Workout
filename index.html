@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Дневник тренировок</title>
+    <title>Дневник тренировок — Life App</title>
     <style>
         :root {
             --bg-color: #121212;
@@ -46,8 +46,14 @@
             flex-wrap: wrap;
         }
 
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         h1 {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 700;
         }
 
@@ -77,6 +83,10 @@
             transition: all 0.2s;
             white-space: nowrap;
             flex-shrink: 0;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .btn-small:hover {
@@ -1411,7 +1421,10 @@
 <body>
 
     <header>
-        <h1>График тренировок</h1>
+        <div class="header-left">
+            <a class="btn-small" href="../index.html" title="Вернуться в главный хаб">🧭 Хаб</a>
+            <h1>Тренировки</h1>
+        </div>
         <div class="header-actions">
             <button class="btn-small btn-save-gh" onclick="pushToGitHub()" title="Сохранить историю и данные на GitHub">💾 на GitHub</button>
             <button class="btn-small" onclick="syncFromGitHub(true)" title="Загрузить данные с GitHub">☁️ Загрузить</button>
@@ -1641,26 +1654,26 @@
             <h2>Настройки GitHub (JSON)</h2>
             <div class="field">
                 <label>Владелец (username или организация)</label>
-                <input type="text" id="gh-owner" placeholder="например: ivanov">
+                <input type="text" id="gh-owner" placeholder="fristoi">
             </div>
             <div class="field">
                 <label>Репозиторий</label>
-                <input type="text" id="gh-repo" placeholder="например: workout">
+                <input type="text" id="gh-repo" placeholder="life-app">
             </div>
             <div class="field">
                 <label>Путь к JSON истории и весов</label>
-                <input type="text" id="gh-path" placeholder="например: workout-data.json">
+                <input type="text" id="gh-path" placeholder="workout/workout-data.json">
             </div>
             <div class="field">
                 <label>Путь к JSON базы программы</label>
-                <input type="text" id="gh-program-path" placeholder="например: workout-program.json">
+                <input type="text" id="gh-program-path" placeholder="workout/workout-program.json">
             </div>
             <div class="field">
                 <label>Ветка</label>
                 <input type="text" id="gh-branch" placeholder="main">
             </div>
             <div class="field">
-                <label>Personal Access Token (хранится только в этом браузере)</label>
+                <label>Personal Access Token (общий hub_gh_token или локальный)</label>
                 <input type="password" id="gh-token" placeholder="github_pat_... или ghp_...">
             </div>
             <div class="modal-actions">
@@ -1671,6 +1684,9 @@
     </div>
 
     <script>
+        const HUB_TOKEN_KEY = 'hub_gh_token';
+        const HUB_CFG_KEY = 'life_app_hub_config';
+
         const DEFAULT_PROGRAM = {
             warmup: [
                 { id: 'warm1', name: 'Разминка (суставная / лёгкая активность)', sets: '5–10 мин', setCount: 0, weight: '—', rest: '—', restSec: 0, afterRestSec: 0 }
@@ -1686,7 +1702,7 @@
                 { id: 'b2', name: 'Стульчик у стены', sets: '3 × 20–30 сек', setCount: 3, weight: '—', rest: '1.5 мин', restSec: 90, afterRestSec: 180 },
                 { id: 'b3', name: 'Отжимания классические (рюкзак)', sets: '4 × 10–12', setCount: 4, defaultKg: 11, weight: '11 кг', rest: '2 мин', restSec: 120, afterRestSec: 180 },
                 { id: 'b4', name: 'Жим гантелей сидя', sets: '4 × 8–10', setCount: 4, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '2 мин', restSec: 120, afterRestSec: 180 },
-                { id: 'b5', name: 'Отжимания узким хватом (рюкзак)', sets: '3 × 8–12', setCount: 3, defaultKg: 11, weight: '11 кг', rest: '1.5 мин', restSec: 90, afterRestSec: 120 },
+                { id: 'b5', name: 'Отжимания узким хватом (рюкзак)', sets: '3 × 8–12', setCount: 3, defaultKg: 11, weight: '11 кг', rest: '1.5 мин', restSec: 90, afterRestSec: 180 },
                 { id: 'b6', name: 'Подъём на носки стоя', sets: '3 × 15–20', setCount: 3, defaultKg: 10, dual: true, weight: '2 × 10 кг', rest: '1 мин', restSec: 60, afterRestSec: 120 }
             ],
             abs: [
@@ -1719,6 +1735,33 @@
             B: 'Тренировка Б',
             weight: 'Замер веса'
         };
+
+        function loadInitialGhConfig() {
+            const hubToken = (localStorage.getItem(HUB_TOKEN_KEY) || '').trim();
+            let hubCfg = {};
+            try {
+                hubCfg = JSON.parse(localStorage.getItem(HUB_CFG_KEY) || '{}') || {};
+            } catch (e) {}
+
+            let localCfg = {};
+            try {
+                localCfg = JSON.parse(localStorage.getItem('workout_gh_config') || '{}') || {};
+            } catch (e) {}
+
+            const token = hubToken || (localCfg.token || '').trim();
+            if (token && !hubToken) {
+                localStorage.setItem(HUB_TOKEN_KEY, token);
+            }
+
+            return {
+                owner: (localCfg.owner || hubCfg.owner || 'fristoi').trim(),
+                repo: (localCfg.repo || hubCfg.repo || 'life-app').trim(),
+                path: (localCfg.path || 'workout/workout-data.json').trim(),
+                programPath: (localCfg.programPath || 'workout/workout-program.json').trim(),
+                branch: (localCfg.branch || hubCfg.branch || 'main').trim(),
+                token: token
+            };
+        }
 
         function cloneProgram(src) {
             return JSON.parse(JSON.stringify(src));
@@ -1763,15 +1806,8 @@
         let isWorkoutPaused = localStorage.getItem('workout_session_paused') === 'true';
 
         let workoutHistory = JSON.parse(localStorage.getItem('workout_history')) || [];
-        let ghConfig = JSON.parse(localStorage.getItem('workout_gh_config')) || {
-            owner: '',
-            repo: '',
-            path: 'workout-data.json',
-            programPath: 'workout-program.json',
-            branch: 'main',
-            token: ''
-        };
-        if (!ghConfig.programPath) ghConfig.programPath = 'workout-program.json';
+        let ghConfig = loadInitialGhConfig();
+        localStorage.setItem('workout_gh_config', JSON.stringify(ghConfig));
 
         let remoteFileSha = null;
         let remoteProgramSha = null;
@@ -2052,6 +2088,10 @@
         });
 
         function isGhConfigured() {
+            const sharedToken = (localStorage.getItem(HUB_TOKEN_KEY) || '').trim();
+            if (sharedToken && sharedToken !== ghConfig.token) {
+                ghConfig.token = sharedToken;
+            }
             return !!(ghConfig.owner && ghConfig.repo && ghConfig.path && ghConfig.token);
         }
 
@@ -2271,7 +2311,7 @@
                 alert('Сначала заполни настройки GitHub в меню «⚙️ GitHub».');
                 return;
             }
-            const progPath = (ghConfig.programPath || 'workout-program.json').trim();
+            const progPath = (ghConfig.programPath || 'workout/workout-program.json').trim();
             setStatus('syncing', 'Сохранение программы на GitHub...');
             try {
                 remoteProgramSha = await putGitHubFileByPath(
@@ -2288,10 +2328,12 @@
         }
 
         function openSettings() {
+            const currentCfg = loadInitialGhConfig();
+            ghConfig = currentCfg;
             document.getElementById('gh-owner').value = ghConfig.owner || '';
             document.getElementById('gh-repo').value = ghConfig.repo || '';
-            document.getElementById('gh-path').value = ghConfig.path || 'workout-data.json';
-            document.getElementById('gh-program-path').value = ghConfig.programPath || 'workout-program.json';
+            document.getElementById('gh-path').value = ghConfig.path || 'workout/workout-data.json';
+            document.getElementById('gh-program-path').value = ghConfig.programPath || 'workout/workout-program.json';
             document.getElementById('gh-branch').value = ghConfig.branch || 'main';
             document.getElementById('gh-token').value = ghConfig.token || '';
             document.getElementById('settings-modal').classList.add('open');
@@ -2302,15 +2344,19 @@
         }
 
         function saveSettings() {
+            const tokenVal = document.getElementById('gh-token').value.trim();
             ghConfig = {
-                owner: document.getElementById('gh-owner').value.trim(),
-                repo: document.getElementById('gh-repo').value.trim(),
-                path: document.getElementById('gh-path').value.trim() || 'workout-data.json',
-                programPath: document.getElementById('gh-program-path').value.trim() || 'workout-program.json',
+                owner: document.getElementById('gh-owner').value.trim() || 'fristoi',
+                repo: document.getElementById('gh-repo').value.trim() || 'life-app',
+                path: document.getElementById('gh-path').value.trim() || 'workout/workout-data.json',
+                programPath: document.getElementById('gh-program-path').value.trim() || 'workout/workout-program.json',
                 branch: document.getElementById('gh-branch').value.trim() || 'main',
-                token: document.getElementById('gh-token').value.trim()
+                token: tokenVal
             };
             localStorage.setItem('workout_gh_config', JSON.stringify(ghConfig));
+            if (tokenVal) {
+                localStorage.setItem(HUB_TOKEN_KEY, tokenVal);
+            }
             remoteFileSha = null;
             remoteProgramSha = null;
             closeSettings();
