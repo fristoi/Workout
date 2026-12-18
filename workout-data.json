@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T10:58:50.317Z",
+  "updatedAt": "2026-12-18T11:07:09.314Z",
   "activeTab": "history",
   "bodyweight": "69.55",
   "note": "",
@@ -135,17 +135,6 @@
           "doneSets": 0
         }
       ]
-    },
-    {
-      "id": 1797586129424,
-      "entryKind": "weight_only",
-      "workoutType": "weight",
-      "isoDate": "2026-12-18",
-      "date": "18.12.2026",
-      "time": null,
-      "bodyweight": "69.40",
-      "note": "без обеда",
-      "exercises": []
     },
     {
       "id": 1797418055639,
